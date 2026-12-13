@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <title>Appli moto</title>
+  <style>
+    :root { color-scheme: light dark; --fond: #FFFFFF; --texte: #111111; --ambre: #FFB000; }
+    @media (prefers-color-scheme: dark) { :root { --fond: #0E0E0E; --texte: #F5F5F5; } }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--fond); color: var(--texte);
+      font: 500 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    main { max-width: 32rem; margin: 0 auto; padding: 48px 24px; display: grid; gap: 16px; }
+    h1 { font-size: 26px; line-height: 1.2; margin: 0; font-weight: 700; }
+    p { margin: 0; }
+    a.bouton { display: block; text-align: center; padding: 16px; border-radius: 16px;
+      background: var(--ambre); color: #111111; font-weight: 700; text-decoration: none; }
+    a.bouton:focus-visible { outline: 3px solid var(--texte); outline-offset: 3px; }
+    .aide { font-size: 14px; opacity: .8; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 id="titre"></h1>
+    <p id="message"></p>
+    <a id="bouton" class="bouton" hidden></a>
+    <p id="aide" class="aide" hidden></p>
+  </main>
+  <noscript><p style="padding:0 24px">Compte confirmé : ouvrez l’appli et connectez-vous.</p></noscript>
+  <script type="module">
+    import { choisirLangue, lireRetour, textes } from './lien.mjs';
+
+    const langue = choisirLangue(navigator.languages ?? [navigator.language]);
+    const t = textes(langue);
+    const retour = lireRetour(location.hash, location.search);
+    // Les jetons ne restent ni dans la barre d'adresse ni dans l'historique.
+    history.replaceState(null, '', location.pathname);
+
+    document.documentElement.lang = langue;
+    const ok = retour.etat === 'ok';
+    document.getElementById('titre').textContent = ok ? t.titre : t.erreurTitre;
+    document.getElementById('message').textContent = ok ? t.ok : t.erreur;
+    document.title = ok ? t.titre : t.erreurTitre;
+    if (ok) {
+      // Pas d'ouverture automatique : sans l'appli, certains navigateurs (Firefox) afficheraient une erreur.
+      const bouton = document.getElementById('bouton');
+      bouton.href = retour.lienAppli;
+      bouton.textContent = t.bouton;
+      bouton.hidden = false;
+      const aide = document.getElementById('aide');
+      aide.textContent = t.aide;
+      aide.hidden = false;
+    }
+  </script>
+</body>
+</html>
