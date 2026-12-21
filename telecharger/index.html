@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virolos : une balade pour toi</title>
+<meta name="robots" content="noindex">
+<style>
+  body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #FFFFFF; color: #111111; display: flex; min-height: 100vh; align-items: center; justify-content: center; }
+  main { max-width: 420px; padding: 32px 24px; text-align: center; }
+  h1 { font-size: 26px; margin: 16px 0 8px; }
+  p { font-size: 17px; line-height: 1.45; margin: 8px 0; }
+  .logo { width: 88px; height: 88px; border-radius: 22px; background: #FFB000; display: inline-flex; align-items: center; justify-content: center; font-size: 56px; font-weight: 800; color: #111111; }
+  a.bouton { display: block; margin: 12px 0; padding: 16px; border-radius: 16px; background: #FFB000; color: #111111; font-weight: 700; font-size: 18px; text-decoration: none; }
+  a.second { background: #F2F3F5; border: 1px solid #C9CED6; }
+  .petit { font-size: 14px; color: #4A5361; }
+  @media (prefers-color-scheme: dark) { body { background: #0E0E0E; color: #F2F2F2; } a.second { background: #1E232B; border-color: #3A414C; color: #F2F2F2; } .petit { color: #B4BAC4; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="logo" aria-hidden="true">V</div>
+  <h1 id="titre">Une balade t'attend sur Virolos</h1>
+  <p id="texte">Si Virolos est installé, la balade s'ouvre toute seule. Sinon, installe l'appli puis touche à nouveau le lien.</p>
+  <a class="bouton" id="ouvrir" href="#">Ouvrir dans Virolos</a>
+  <a class="bouton second" id="store" href="#">Installer Virolos</a>
+  <p class="petit" id="ios" hidden>Bientôt sur l'App Store.</p>
+</main>
+<script>
+  // Page de repli des liens de partage (essai du 20 dec. 2026) : ouvre l'appli sur la balade, le
+  // groupe de balades ou la sortie de groupe (applimoto://trajet/<id>, trajets?ids=..., groupe?code=...),
+  // sinon le Play Store ou l'App Store. Meme page servie sous liens/trajet/, liens/groupe/ et
+  // liens/telecharger/ (sans parametre : seulement les boutons des stores).
+  // Android : lien intent:// avec repli vers le Play Store (Chrome le gere sans delai).
+  var PAQUET = 'fr.applimoto.app';
+  var PLAY = 'https://play.google.com/store/apps/details?id=' + PAQUET;
+  // A remplir quand l'appli sera publiee sur l'App Store (identifiant numerique de la fiche).
+  var APP_STORE = '';
+  var q = new URLSearchParams(location.search);
+  var id = (q.get('id') || '').replace(/[^0-9a-fA-F-]/g, '');
+  var ids = (q.get('ids') || '').replace(/[^0-9a-fA-F,-]/g, '');
+  var code = (q.get('code') || '').replace(/[^0-9A-Za-z]/g, '').slice(0, 6);
+  var chemin = id ? 'trajet/' + id : ids ? 'trajets?ids=' + ids : code ? 'groupe?code=' + code : '';
+  var schema = 'applimoto://' + chemin;
+  var android = /Android/i.test(navigator.userAgent);
+  var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  var lienAppli = android ? 'intent://' + chemin + '#Intent;scheme=applimoto;package=' + PAQUET + ';S.browser_fallback_url=' + encodeURIComponent(PLAY) + ';end' : schema;
+  var store = document.getElementById('store');
+  document.getElementById('ouvrir').href = lienAppli;
+  if (ios && !APP_STORE) { store.hidden = true; document.getElementById('ios').hidden = false; }
+  else store.href = ios ? APP_STORE : PLAY;
+  if (code && !id && !ids) {
+    document.getElementById('titre').textContent = 'Une sortie de groupe t\'attend sur Virolos';
+    document.getElementById('texte').textContent = 'Si Virolos est installé, la sortie s\'ouvre toute seule. Sinon, installe l\'appli puis touche à nouveau le lien.';
+  }
+  if (!chemin) {
+    document.getElementById('titre').textContent = 'Télécharge Virolos';
+    document.getElementById('texte').textContent = 'L\'appli de balades et de roadtrips à moto et en voiture.';
+    document.getElementById('ouvrir').hidden = true;
+    if (android) location.replace(PLAY);
+  }
+  if (chemin) {
+    if (android) location.replace(lienAppli);
+    else if (ios) {
+      // Sans l'appli, Safari reste sur la page : on propose l'App Store apres un court instant.
+      location.href = schema;
+      setTimeout(function () { if (!document.hidden && APP_STORE) location.href = APP_STORE; }, 1500);
+    }
+  }
+</script>
+</body>
+</html>
