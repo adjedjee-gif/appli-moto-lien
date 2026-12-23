@@ -2,71 +2,144 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Virolos : une balade pour toi</title>
 <meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#FFB000">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css" integrity="sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK" crossorigin="anonymous">
 <style>
-  body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #FFFFFF; color: #111111; display: flex; min-height: 100vh; align-items: center; justify-content: center; }
-  main { max-width: 420px; padding: 32px 24px; text-align: center; }
-  h1 { font-size: 26px; margin: 16px 0 8px; }
-  p { font-size: 17px; line-height: 1.45; margin: 8px 0; }
-  .logo { width: 88px; height: 88px; border-radius: 22px; background: #FFB000; display: inline-flex; align-items: center; justify-content: center; font-size: 56px; font-weight: 800; color: #111111; }
-  a.bouton { display: block; margin: 12px 0; padding: 16px; border-radius: 16px; background: #FFB000; color: #111111; font-weight: 700; font-size: 18px; text-decoration: none; }
-  a.second { background: #F2F3F5; border: 1px solid #C9CED6; }
-  .petit { font-size: 14px; color: #4A5361; }
-  @media (prefers-color-scheme: dark) { body { background: #0E0E0E; color: #F2F2F2; } a.second { background: #1E232B; border-color: #3A414C; color: #F2F2F2; } .petit { color: #B4BAC4; } }
+  :root { --fond: #FFFFFF; --texte: #111111; --discret: #4A5361; --bord: #C9CED6; --surface: #F2F3F5; --trace: #0A7A3E; }
+  @media (prefers-color-scheme: dark) { :root { --fond: #12161C; --texte: #F4F6F8; --discret: #B4BAC4; --bord: #3A414C; --surface: #1E232B; --trace: #2BD47D; } }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { display: flex; flex-direction: column; position: relative; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--fond); color: var(--texte); }
+  #carte { flex: 1; min-height: 0; background: var(--surface); }
+  #panneau { padding: 18px 20px calc(18px + env(safe-area-inset-bottom)); border-top: 1px solid var(--bord); background: var(--fond); }
+  .marque { font-size: 15px; font-weight: 700; color: var(--discret); margin: 0; }
+  h1 { font-size: 25px; line-height: 1.2; margin: 2px 0 10px; overflow-wrap: anywhere; }
+  dl { display: flex; gap: 22px; margin: 0 0 10px; }
+  dl div { display: flex; flex-direction: column-reverse; }
+  dt { font-size: 14px; color: var(--discret); } dd { margin: 0; font-size: 22px; font-weight: 800; white-space: nowrap; }
+  p { margin: 6px 0 0; font-size: 15px; line-height: 1.4; }
+  .discret { color: var(--discret); }
+  .boutons { display: flex; gap: 10px; margin-top: 14px; }
+  a.bouton { flex: 1; min-height: 52px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 8px 12px; border-radius: 14px; background: #FFB000; color: #111111; font-weight: 700; font-size: 16px; text-decoration: none; }
+  a.second { background: var(--surface); border: 1px solid var(--bord); color: var(--texte); }
+  a:focus-visible { outline: 3px solid var(--texte); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  body.sans-carte { justify-content: center; } body.sans-carte #carte { display: none; } body.sans-carte #panneau { border: 0; width: 100%; max-width: 460px; margin: 0 auto; }
+  @media (min-width: 800px) { body:not(.sans-carte) #panneau { position: absolute; left: 20px; bottom: 28px; width: 400px; border: 1px solid var(--bord); border-radius: 20px; } }
 </style>
 </head>
-<body>
-<main>
-  <div class="logo" aria-hidden="true">V</div>
-  <h1 id="titre">Une balade t'attend sur Virolos</h1>
-  <p id="texte">Si Virolos est installé, la balade s'ouvre toute seule. Sinon, installe l'appli puis touche à nouveau le lien.</p>
-  <a class="bouton" id="ouvrir" href="#">Ouvrir dans Virolos</a>
-  <a class="bouton second" id="store" href="#">Installer Virolos</a>
-  <p class="petit" id="ios" hidden>Bientôt sur l'App Store.</p>
+<body class="sans-carte">
+<div id="carte" role="img"></div>
+<main id="panneau">
+  <p class="marque">Virolos</p>
+  <h1 id="nom"></h1>
+  <dl id="chiffres" hidden></dl>
+  <p id="decors" class="discret" hidden></p>
+  <p id="detail" class="discret" aria-live="polite"></p>
+  <div class="boutons">
+    <a class="bouton" id="ouvrir" href="#"></a>
+    <a class="bouton second" id="store" href="#"></a>
+  </div>
 </main>
 <script>
-  // Page de repli des liens de partage (essai du 20 dec. 2026) : ouvre l'appli sur la balade, le
-  // groupe de balades ou la sortie de groupe (applimoto://trajet/<id>, trajets?ids=..., groupe?code=...),
-  // sinon le Play Store ou l'App Store. Meme page servie sous liens/trajet/, liens/groupe/ et
-  // liens/telecharger/ (sans parametre : seulement les boutons des stores).
-  // Android : lien intent:// avec repli vers le Play Store (Chrome le gere sans delai).
+  // Page publique d'une balade publiee, ouverte par son lien ou son QR code : carte, nom et chiffres,
+  // par la fonction serveur `balade` (le depart et l'arrivee sont deja caches). Sur un telephone
+  // Android avec l'appli, la balade s'ouvre dedans ; sans l'appli, on revient ici (&vue=1).
+  var SERVEUR = 'https://dadzlzfvgpcraradqojh.supabase.co/functions/v1/balade';
   var PAQUET = 'fr.applimoto.app';
   var PLAY = 'https://play.google.com/store/apps/details?id=' + PAQUET;
-  // A remplir quand l'appli sera publiee sur l'App Store (identifiant numerique de la fiche).
+  // A remplir quand l'appli sera publiee sur l'App Store.
   var APP_STORE = '';
+  // Indice de sinuosite qui vaut 20/20 : meme valeur que INDICE_PLAISIR_MAX dans l'appli.
+  var INDICE_MAX = 0.68;
+  var TEXTES = {
+    fr: { attente: 'Je cherche la balade…', distance: 'distance', duree: 'durée', plaisir: 'plaisir', caches: 'Le départ et l\'arrivée exacts sont cachés.', ouvrir: 'Ouvrir dans Virolos', store: 'Installer Virolos', absente: 'Cette balade n\'est pas visible', absente_detail: 'Elle a peut-être été retirée par la personne qui l\'a publiée. Si on te l\'a envoyée à l\'instant, réessaie dans une minute.', reseau: 'Pas de connexion. Recharge la page pour réessayer.', titre: 'Une balade pour toi', carte: 'Carte de la balade', montagne: 'Montagne', foret: 'Forêt', eau: 'Eau', cote: 'Côte' },
+    en: { attente: 'Looking for the ride…', distance: 'distance', duree: 'duration', plaisir: 'fun', caches: 'The exact start and end are hidden.', ouvrir: 'Open in Virolos', store: 'Get Virolos', absente: 'This ride is not visible', absente_detail: 'The person who published it may have removed it. If it was sent to you just now, try again in a minute.', reseau: 'No connection. Reload the page to try again.', titre: 'A ride for you', carte: 'Map of the ride', montagne: 'Mountains', foret: 'Forest', eau: 'Water', cote: 'Coast' },
+    de: { attente: 'Ich suche die Tour…', distance: 'Strecke', duree: 'Dauer', plaisir: 'Fahrspaß', caches: 'Der genaue Start und das Ziel sind verborgen.', ouvrir: 'In Virolos öffnen', store: 'Virolos installieren', absente: 'Diese Tour ist nicht sichtbar', absente_detail: 'Vielleicht wurde sie zurückgezogen. Wenn du den Link gerade erst bekommen hast, versuche es in einer Minute noch einmal.', reseau: 'Keine Verbindung. Lade die Seite neu.', titre: 'Eine Tour für dich', carte: 'Karte der Tour', montagne: 'Berge', foret: 'Wald', eau: 'Wasser', cote: 'Küste' },
+    it: { attente: 'Cerco il giro…', distance: 'distanza', duree: 'durata', plaisir: 'piacere', caches: 'La partenza e l\'arrivo esatti sono nascosti.', ouvrir: 'Apri in Virolos', store: 'Installa Virolos', absente: 'Questo giro non è visibile', absente_detail: 'Forse chi l\'ha pubblicato l\'ha tolto. Se te l\'hanno appena inviato, riprova tra un minuto.', reseau: 'Nessuna connessione. Ricarica la pagina per riprovare.', titre: 'Un giro per te', carte: 'Mappa del giro', montagne: 'Montagna', foret: 'Bosco', eau: 'Acqua', cote: 'Costa' },
+    es: { attente: 'Buscando la ruta…', distance: 'distancia', duree: 'duración', plaisir: 'diversión', caches: 'La salida y la llegada exactas están ocultas.', ouvrir: 'Abrir en Virolos', store: 'Instalar Virolos', absente: 'Esta ruta no está visible', absente_detail: 'Quizá la persona que la publicó la ha retirado. Si te la acaban de enviar, inténtalo de nuevo en un minuto.', reseau: 'Sin conexión. Recarga la página para volver a intentarlo.', titre: 'Una ruta para ti', carte: 'Mapa de la ruta', montagne: 'Montaña', foret: 'Bosque', eau: 'Agua', cote: 'Costa' }
+  };
+  var langue = (navigator.languages || [navigator.language || 'fr']).map(function (l) { return l.slice(0, 2); }).filter(function (l) { return TEXTES[l]; })[0] || 'fr';
+  var T = TEXTES[langue];
+  document.documentElement.lang = langue;
+  function $(x) { return document.getElementById(x); }
+
   var q = new URLSearchParams(location.search);
   var id = (q.get('id') || '').replace(/[^0-9a-fA-F-]/g, '');
-  var ids = (q.get('ids') || '').replace(/[^0-9a-fA-F,-]/g, '');
-  var code = (q.get('code') || '').replace(/[^0-9A-Za-z]/g, '').slice(0, 6);
-  var chemin = id ? 'trajet/' + id : ids ? 'trajets?ids=' + ids : code ? 'groupe?code=' + code : '';
-  var schema = 'applimoto://' + chemin;
   var android = /Android/i.test(navigator.userAgent);
   var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
-  var lienAppli = android ? 'intent://' + chemin + '#Intent;scheme=applimoto;package=' + PAQUET + ';S.browser_fallback_url=' + encodeURIComponent(PLAY) + ';end' : schema;
-  var store = document.getElementById('store');
-  document.getElementById('ouvrir').href = lienAppli;
-  if (ios && !APP_STORE) { store.hidden = true; document.getElementById('ios').hidden = false; }
-  else store.href = ios ? APP_STORE : PLAY;
-  if (code && !id && !ids) {
-    document.getElementById('titre').textContent = 'Une sortie de groupe t\'attend sur Virolos';
-    document.getElementById('texte').textContent = 'Si Virolos est installé, la sortie s\'ouvre toute seule. Sinon, installe l\'appli puis touche à nouveau le lien.';
+  var ici = location.origin + location.pathname + '?id=' + id + '&vue=1';
+  var schema = 'applimoto://trajet/' + id;
+  var lienAppli = android ? 'intent://trajet/' + id + '#Intent;scheme=applimoto;package=' + PAQUET + ';S.browser_fallback_url=' + encodeURIComponent(ici) + ';end' : schema;
+  $('nom').textContent = T.titre;
+  $('detail').textContent = T.attente;
+  $('carte').setAttribute('aria-label', T.carte);
+  $('ouvrir').textContent = T.ouvrir; $('store').textContent = T.store;
+  // Un ordinateur n'a pas l'appli : seulement l'installer.
+  $('ouvrir').href = lienAppli; $('ouvrir').hidden = !android && !ios;
+  $('store').href = ios ? APP_STORE : PLAY; $('store').hidden = ios && !APP_STORE;
+
+  var trace = [], charge = false;
+
+  function chiffre(valeur, libelle) {
+    var d = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
+    dt.textContent = libelle; dd.textContent = valeur;
+    d.append(dt, dd); $('chiffres').append(d); $('chiffres').hidden = false;
   }
-  if (!chemin) {
-    document.getElementById('titre').textContent = 'Télécharge Virolos';
-    document.getElementById('texte').textContent = 'L\'appli de balades et de roadtrips à moto et en voiture.';
-    document.getElementById('ouvrir').hidden = true;
-    if (android) location.replace(PLAY);
+  function duree(s) { var m = Math.round(s / 60); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0'); }
+  function dire(titre, detail) { $('nom').textContent = titre; $('detail').textContent = detail; }
+
+  function carte() {
+    if (!charge || !window.maplibregl || trace.length < 2) return;
+    document.body.classList.remove('sans-carte');
+    var nuit = matchMedia('(prefers-color-scheme: dark)').matches;
+    var bords = trace.reduce(function (b, p) { return b.extend(p); }, new maplibregl.LngLatBounds(trace[0], trace[0]));
+    var marge = innerWidth >= 800 ? { top: 50, right: 50, bottom: 50, left: 460 } : 40;
+    try {
+      var m = new maplibregl.Map({ container: 'carte', style: 'https://tiles.openfreemap.org/styles/' + (nuit ? 'dark' : 'liberty'), bounds: bords, fitBoundsOptions: { padding: marge, maxZoom: 13 }, attributionControl: { compact: true } });
+      m.on('load', function () {
+        var forme = { 'line-join': 'round', 'line-cap': 'round' };
+        m.addSource('trace', { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: trace } } });
+        m.addLayer({ id: 'trace-bord', type: 'line', source: 'trace', layout: forme, paint: { 'line-color': nuit ? '#111111' : '#FFFFFF', 'line-width': 9 } });
+        m.addLayer({ id: 'trace', type: 'line', source: 'trace', layout: forme, paint: { 'line-color': getComputedStyle(document.documentElement).getPropertyValue('--trace').trim(), 'line-width': 5 } });
+      });
+    } catch (e) { document.body.classList.add('sans-carte'); }
   }
-  if (chemin) {
-    if (android) location.replace(lienAppli);
-    else if (ios) {
-      // Sans l'appli, Safari reste sur la page : on propose l'App Store apres un court instant.
-      location.href = schema;
-      setTimeout(function () { if (!document.hidden && APP_STORE) location.href = APP_STORE; }, 1500);
+
+  function montrer(b) {
+    dire(b.nom, b.bouts_caches ? T.caches : '');
+    document.title = b.nom + ' · Virolos';
+    if (b.distance_m) chiffre(Math.round(b.distance_m / 1000) + ' km', T.distance);
+    if (b.duree_s) chiffre(duree(b.duree_s), T.duree);
+    if (b.indice !== null) chiffre(Math.max(0, Math.min(20, Math.round(b.indice / INDICE_MAX * 20))) + '/20', T.plaisir);
+    var decors = (b.decors || []).map(function (d) { return T[d]; }).filter(Boolean).join(' · ');
+    $('decors').textContent = decors; $('decors').hidden = !decors;
+    try { trace = JSON.parse(b.trace).coordinates || []; } catch (e) { trace = []; }
+    charge = true;
+    carte();
+  }
+
+  if (!id) location.replace('../telecharger/');
+  else {
+    fetch(SERVEUR, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id }) })
+      .then(function (r) {
+        if (r.status === 404) return dire(T.absente, T.absente_detail);
+        if (!r.ok) throw new Error(r.status);
+        return r.json().then(montrer);
+      })
+      .catch(function () { dire(T.titre, T.reseau); });
+    if (q.get('vue') !== '1') {
+      if (android) location.replace(lienAppli);
+      else if (ios && APP_STORE) location.href = schema;
     }
+    // La carte se charge apres : le nom et les chiffres s'affichent meme si elle tarde ou echoue.
+    addEventListener('load', carte);
   }
 </script>
+<script defer src="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js" integrity="sha384-X6kbdejl82fAIaiA17OIV7LfhWyT6rQvwuUjE6h1+vcrMM+DMjVkzy6lgHDrNksF" crossorigin="anonymous"></script>
 </body>
 </html>
