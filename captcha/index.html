@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Virolos : vérification</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<style>
+  :root { --fond: #FFFFFF; --texte: #111111; }
+  @media (prefers-color-scheme: dark) { :root { --fond: #12161C; --texte: #F4F6F8; } }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { display: flex; align-items: center; justify-content: center; padding: 24px; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--fond); color: var(--texte); }
+  main { width: 100%; max-width: 360px; text-align: center; display: grid; gap: 18px; justify-items: center; }
+  h1 { font-size: 24px; margin: 0; } p { margin: 0; font-size: 16px; line-height: 1.4; }
+  #verification { min-height: 65px; }
+  a { width: 100%; min-height: 56px; display: flex; align-items: center; justify-content: center; border-radius: 14px; background: #FFB000; color: #111111; font-weight: 700; font-size: 17px; text-decoration: none; }
+  a:focus-visible { outline: 3px solid var(--texte); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="titre"></h1>
+  <p id="texte" aria-live="polite"></p>
+  <div id="verification"></div>
+  <a id="retour" href="#" hidden></a>
+</main>
+<script>
+  // Verification anti-robots (Cloudflare Turnstile), ouverte par l'appli ou le site quand Supabase la reclame a la
+  // connexion ou a la creation d'un compte. Rend un jeton a usage unique, valable quelques minutes.
+  // Cle PUBLIQUE du site Turnstile (la cle secrete se colle dans Supabase, jamais ici).
+  var CLE_SITE = '';
+  // Seules adresses de retour acceptees : pas de renvoi vers une adresse glissee dans le lien.
+  var RETOURS = ['applimoto://captcha', 'https://virolos.com/captcha', 'https://www.virolos.com/captcha', 'http://localhost:8081/captcha'];
+  var TEXTES = {
+    fr: { titre: 'Petite vérification', texte: 'Un instant, on vérifie que tu n\'es pas un robot.', retour: 'Revenir à Virolos', erreur: 'La vérification n\'a pas marché. Ferme cette page et réessaie.' },
+    en: { titre: 'Quick check', texte: 'One moment, we are checking that you are not a robot.', retour: 'Back to Virolos', erreur: 'The check did not work. Close this page and try again.' },
+    de: { titre: 'Kurze Prüfung', texte: 'Einen Moment, wir prüfen, dass du kein Roboter bist.', retour: 'Zurück zu Virolos', erreur: 'Die Prüfung hat nicht geklappt. Schließe diese Seite und versuche es erneut.' },
+    it: { titre: 'Piccola verifica', texte: 'Un attimo, verifichiamo che tu non sia un robot.', retour: 'Torna a Virolos', erreur: 'La verifica non è riuscita. Chiudi questa pagina e riprova.' },
+    es: { titre: 'Pequeña comprobación', texte: 'Un momento, comprobamos que no eres un robot.', retour: 'Volver a Virolos', erreur: 'La comprobación ha fallado. Cierra esta página y vuelve a intentarlo.' }
+  };
+  var langue = (navigator.language || 'en').slice(0, 2).toLowerCase();
+  if (!TEXTES[langue]) langue = 'en';
+  var T = TEXTES[langue];
+  var par = function (id) { return document.getElementById(id); };
+  document.documentElement.lang = langue;
+  par('titre').textContent = T.titre;
+  par('texte').textContent = T.texte;
+  var retour = new URLSearchParams(location.search).get('retour');
+  function echec() { par('texte').textContent = T.erreur; }
+  function reussi(jeton) {
+    var lien = par('retour');
+    lien.href = retour + '?jeton=' + encodeURIComponent(jeton);
+    lien.textContent = T.retour;
+    lien.hidden = false;
+    // Certains navigateurs exigent un appui pour ouvrir une appli : le bouton reste la.
+    location.href = lien.href;
+  }
+  function pret() {
+    turnstile.render('#verification', { sitekey: CLE_SITE, language: langue, callback: reussi, 'error-callback': function () { echec(); return true; } });
+  }
+  if (!CLE_SITE || RETOURS.indexOf(retour) < 0) echec();
+  else {
+    var s = document.createElement('script');
+    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=pret';
+    s.async = true;
+    s.onerror = echec;
+    document.head.appendChild(s);
+  }
+</script>
+</body>
+</html>

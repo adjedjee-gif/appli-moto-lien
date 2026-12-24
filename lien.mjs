@@ -1,7 +1,7 @@
 // Page web de retour du lien de confirmation (mail ouvert sur un appareil sans l'appli).
-// Fonctions pures, testees par ../lien.test.mjs ; la page (index.html) ne fait que les appeler.
+// Fonctions pures, testees par packages/shared/src/pageLien.test.ts ; la page (index.html) ne fait que les appeler.
 
-/** Lien profond de l'appli : la page lui passe le fragment tel quel (jetons compris). */
+/** Lien profond de l'appli : la page lui passe seulement le code. */
 export const SCHEMA_APPLI = 'applimoto://connexion';
 
 const TEXTES = {
@@ -43,15 +43,15 @@ export function choisirLangue(langues) {
 export const textes = (langue) => TEXTES[langue] ?? TEXTES.en;
 
 /**
- * Lit le retour de Supabase : 'ok' avec les jetons (fragment #access_token=...&refresh_token=...),
- * 'erreur' si Supabase signale un echec (#error=... ou ?error=...), 'vide' sinon.
+ * Lit le retour de Supabase : 'ok' avec un code a usage unique (?code=...), utilisable seulement par l'appareil qui
+ * a fait la demande ; 'erreur' si Supabase signale un echec (#error=... ou ?error=...), 'vide' sinon. Une session
+ * toute faite dans le fragment (#access_token=...) n'est jamais transmise a l'appli.
  */
 export function lireRetour(fragment, requete = '') {
   const f = new URLSearchParams(String(fragment ?? '').replace(/^#/, ''));
   const q = new URLSearchParams(String(requete ?? '').replace(/^\?/, ''));
   if (f.get('error') || f.get('error_code') || q.get('error') || q.get('error_code')) return { etat: 'erreur' };
-  const access = f.get('access_token');
-  const refresh = f.get('refresh_token');
-  if (access && refresh) return { etat: 'ok', lienAppli: `${SCHEMA_APPLI}#${f.toString()}` };
+  const code = q.get('code');
+  if (code) return { etat: 'ok', lienAppli: `${SCHEMA_APPLI}?code=${encodeURIComponent(code)}` };
   return { etat: 'vide' };
 }
