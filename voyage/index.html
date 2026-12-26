@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Virolos : un voyage à suivre</title>
+<meta name="description" content="Les routes, les cols et les photos du voyage, jour après jour.">
+<meta property="og:title" content="Un voyage à suivre">
+<meta property="og:description" content="Les routes, les cols et les photos, jour après jour.">
+<meta property="og:site_name" content="Virolos">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E0E0E" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css" integrity="sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK" crossorigin="anonymous">
+<style>
+  @font-face { font-family: Barlow; font-weight: 500; font-display: swap; src: url(barlow-500.woff2) format('woff2'); }
+  @font-face { font-family: Barlow; font-weight: 700; font-display: swap; src: url(barlow-700.woff2) format('woff2'); }
+  :root { --fond: #FFFFFF; --texte: #111111; --doux: #F3F3F3; --info: #FFF3D9; --trace: #B3127A; --aire: rgba(179, 18, 122, .16); }
+  @media (prefers-color-scheme: dark) { :root { --fond: #0E0E0E; --texte: #F5F5F5; --doux: #1C1C1C; --info: #2A2312; --trace: #EE7ABD; --aire: rgba(238, 122, 189, .28); } }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 500 17px/1.35 Barlow, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--fond); color: var(--texte); -webkit-text-size-adjust: 100%; }
+  h1, h2, p { margin: 0; }
+  a:focus-visible { outline: 3px solid var(--texte); outline-offset: 3px; }
+  [hidden] { display: none !important; }
+  header { display: flex; flex-direction: column; gap: 20px; padding: calc(20px + env(safe-area-inset-top)) 16px 32px; }
+  .marque { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 700; }
+  .marque svg { border-radius: 7px; }
+  h1 { font-size: 38px; line-height: 40px; font-weight: 700; overflow-wrap: anywhere; }
+  #resume { font-size: 18px; margin-top: 6px; }
+  #suite { font-size: 16px; line-height: 21px; border-radius: 12px; background: var(--info); padding: 12px 14px; }
+  #ensemble { display: none; background: var(--doux); }
+  .jour { display: flex; flex-direction: column; gap: 18px; padding: 0 16px; margin-bottom: 40px; }
+  .titre { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  h2 { font-size: 26px; line-height: 30px; font-weight: 700; }
+  .date { font-size: 16px; }
+  .phrase { font-size: 25px; line-height: 31px; font-weight: 700; overflow-wrap: anywhere; }
+  .carte { height: 300px; margin: 0 -16px; background: var(--doux); }
+  .chiffres { display: flex; gap: 26px; }
+  .chiffres span { display: block; font-size: 15px; }
+  .chiffres b { display: block; font-size: 28px; line-height: 32px; white-space: nowrap; }
+  .profil { display: block; width: 100%; height: auto; overflow: visible; }
+  .profil text { font-size: 14px; fill: var(--texte); }
+  .profil .nom { font-weight: 700; }
+  .photos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .photos a { display: block; border-radius: 12px; overflow: hidden; height: 130px; background: var(--doux); }
+  .photos a:first-child, .photos a:last-child:nth-child(even) { grid-column: 1 / -1; height: 250px; }
+  .photos img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .credit { font-size: 13px; margin-top: -12px; }
+  .bouton { min-height: 52px; border-radius: 14px; border: 2px solid var(--texte); color: var(--texte); font-weight: 700; text-align: center; text-decoration: none; display: flex; align-items: center; justify-content: center; padding: 6px 14px; }
+  footer { background: #FFB000; color: #111111; padding: 26px 16px calc(28px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; }
+  footer strong { font-size: 25px; line-height: 29px; }
+  footer .bouton { background: #111111; border-color: #111111; color: #FFFFFF; }
+  @media (min-width: 900px) {
+    header, main { max-width: 1280px; margin: 0 auto; padding-left: 32px; padding-right: 32px; }
+    header { padding-top: 28px; padding-bottom: 30px; }
+    h1 { font-size: 52px; line-height: 54px; }
+    #suite { align-self: flex-start; }
+    #ensemble { display: block; height: 480px; }
+    main { padding-top: 48px; columns: 2; column-gap: 56px; }
+    .jour { padding: 0; break-inside: avoid; }
+    .jour:last-child { margin-bottom: 0; }
+    .jour .carte, .credit { display: none; }
+    .phrase { font-size: 30px; line-height: 36px; }
+    .photos a { height: 190px; }
+    .photos a:first-child, .photos a:last-child:nth-child(even) { height: 330px; }
+    footer { max-width: 1216px; margin: 48px auto 56px; border-radius: 18px; padding: 28px 32px; }
+    footer .bouton { align-self: flex-start; min-width: 260px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="marque">
+    <svg aria-hidden="true" width="34" height="34" viewBox="0 0 200 200"><rect width="200" height="200" fill="#FFB000"/><path d="M44 46 C64 46 72 74 81 102 C89 128 92 154 100 154 C108 154 111 128 119 102 C128 74 136 46 156 46" fill="none" stroke="#111111" stroke-width="28" stroke-linecap="round"/><path d="M44 46 C64 46 72 74 81 102 C89 128 92 154 100 154 C108 154 111 128 119 102 C128 74 136 46 156 46" fill="none" stroke="#FFB000" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="9 9"/></svg>
+    Virolos
+  </div>
+  <div><h1 id="nom"></h1><p id="resume" aria-live="polite"></p></div>
+  <p id="suite" hidden></p>
+</header>
+<div id="ensemble" role="img" hidden></div>
+<main id="jours"></main>
+<footer>
+  <strong id="envie"></strong>
+  <span id="promesse"></span>
+  <a class="bouton" id="installer" href="../telecharger/"></a>
+</footer>
+<script>
+  // Page de voyage des amis, ouverte par son lien secret (#jeton) : un bloc par jour envoye, le plus recent
+  // d'abord. Tout vient de la fonction serveur `journal` ; le depart et l'arrivee de chaque jour ont ete
+  // retires par le telephone, ils ne sont donc nulle part ici.
+  var SERVEUR = 'https://dadzlzfvgpcraradqojh.supabase.co/functions/v1/journal';
+  var PAQUET = 'fr.applimoto.app';
+  var TEXTES = {
+    fr: { attente: 'J\'ouvre le carnet de route…', titre: 'Un voyage à suivre', roadtrip: 'Le roadtrip de {p} : {r}', jours: ['{n} jour', '{n} jours'], cols: ['{n} col', '{n} cols'], suite: 'La suite arrive demain soir, à cette même adresse.', jour: 'Jour {n}', roules: 'roulés', route: 'de route', col: ['col', 'cols'], carte: 'Carte du jour {n}', ensemble: 'Carte du voyage', profil: 'Profil du jour {n}', photo: 'Photo {i} du jour {n}, en grand', rouler: 'Rouler ce trajet', gpx: 'Télécharger ce trajet (GPX)', envie: 'Ces routes te font envie ?', promesse: 'Virolos trouve les routes à virages, tout près ou loin de chez toi.', installer: 'Prépare ta balade', absente: 'Cette page n\'est plus visible', absente_detail: 'Elle a peut-être été retirée. Si tu viens de recevoir le lien, vérifie qu\'il est entier.', vide: 'Le premier jour arrive bientôt, à cette même adresse.', reseau: 'Pas de connexion. Recharge la page pour réessayer.' },
+    en: { attente: 'Opening the road diary…', titre: 'A trip to follow', roadtrip: '{p}\'s road trip: {r}', jours: ['{n} day', '{n} days'], cols: ['{n} pass', '{n} passes'], suite: 'More tomorrow evening, at this same address.', jour: 'Day {n}', roules: 'ridden', route: 'on the road', col: ['pass', 'passes'], carte: 'Map of day {n}', ensemble: 'Map of the trip', profil: 'Elevation of day {n}', photo: 'Photo {i} of day {n}, full size', rouler: 'Ride this route', gpx: 'Download this route (GPX)', envie: 'Tempted by these roads?', promesse: 'Virolos finds twisty roads, near home or far away.', installer: 'Plan your ride', absente: 'This page is no longer visible', absente_detail: 'It may have been removed. If you just received the link, check that it is complete.', vide: 'The first day is coming soon, at this same address.', reseau: 'No connection. Reload the page to try again.' },
+    de: { attente: 'Ich öffne das Reisetagebuch…', titre: 'Eine Reise zum Mitverfolgen', roadtrip: 'Der Roadtrip von {p}: {r}', jours: ['{n} Tag', '{n} Tage'], cols: ['{n} Pass', '{n} Pässe'], suite: 'Morgen Abend geht es hier weiter, unter derselben Adresse.', jour: 'Tag {n}', roules: 'gefahren', route: 'unterwegs', col: ['Pass', 'Pässe'], carte: 'Karte von Tag {n}', ensemble: 'Karte der Reise', profil: 'Höhenprofil von Tag {n}', photo: 'Foto {i} von Tag {n}, groß', rouler: 'Diese Strecke fahren', gpx: 'Diese Strecke laden (GPX)', envie: 'Lust auf diese Straßen?', promesse: 'Virolos findet kurvige Straßen, ganz in der Nähe oder weit weg.', installer: 'Plane deine Tour', absente: 'Diese Seite ist nicht mehr sichtbar', absente_detail: 'Vielleicht wurde sie entfernt. Wenn du den Link gerade bekommen hast, prüfe, ob er vollständig ist.', vide: 'Der erste Tag kommt bald, unter derselben Adresse.', reseau: 'Keine Verbindung. Lade die Seite neu.' },
+    it: { attente: 'Apro il diario di viaggio…', titre: 'Un viaggio da seguire', roadtrip: 'Il roadtrip di {p}: {r}', jours: ['{n} giorno', '{n} giorni'], cols: ['{n} passo', '{n} passi'], suite: 'Il seguito arriva domani sera, a questo stesso indirizzo.', jour: 'Giorno {n}', roules: 'percorsi', route: 'di strada', col: ['passo', 'passi'], carte: 'Mappa del giorno {n}', ensemble: 'Mappa del viaggio', profil: 'Profilo del giorno {n}', photo: 'Foto {i} del giorno {n}, in grande', rouler: 'Percorri questo giro', gpx: 'Scarica questo giro (GPX)', envie: 'Queste strade ti tentano?', promesse: 'Virolos trova le strade tutte curve, vicino o lontano da casa tua.', installer: 'Prepara il tuo giro', absente: 'Questa pagina non è più visibile', absente_detail: 'Forse è stata tolta. Se hai appena ricevuto il link, controlla che sia completo.', vide: 'Il primo giorno arriva presto, a questo stesso indirizzo.', reseau: 'Nessuna connessione. Ricarica la pagina per riprovare.' },
+    es: { attente: 'Abriendo el diario de viaje…', titre: 'Un viaje para seguir', roadtrip: 'El roadtrip de {p}: {r}', jours: ['{n} día', '{n} días'], cols: ['{n} puerto', '{n} puertos'], suite: 'La continuación llega mañana por la noche, en esta misma dirección.', jour: 'Día {n}', roules: 'recorridos', route: 'de ruta', col: ['puerto', 'puertos'], carte: 'Mapa del día {n}', ensemble: 'Mapa del viaje', profil: 'Perfil del día {n}', photo: 'Foto {i} del día {n}, en grande', rouler: 'Hacer esta ruta', gpx: 'Descargar esta ruta (GPX)', envie: '¿Te apetecen estas carreteras?', promesse: 'Virolos encuentra carreteras de curvas, cerca o lejos de casa.', installer: 'Prepara tu ruta', absente: 'Esta página ya no está visible', absente_detail: 'Quizá se ha retirado. Si acabas de recibir el enlace, comprueba que esté completo.', vide: 'El primer día llega pronto, en esta misma dirección.', reseau: 'Sin conexión. Recarga la página para volver a intentarlo.' }
+  };
+  var langue = (navigator.languages || [navigator.language || 'fr']).map(function (l) { return l.slice(0, 2); }).filter(function (l) { return TEXTES[l]; })[0] || 'en';
+  var T = TEXTES[langue];
+  document.documentElement.lang = langue;
+  var $ = function (x) { return document.getElementById(x); };
+  var dire = function (modele, v) { return modele.replace(/\{(\w+)\}/g, function (_, c) { return v[c]; }); };
+  var nombre = function (n) { return new Intl.NumberFormat(langue).format(n); };
+  var compte = function (formes, n) { return dire(formes[n > 1 ? 1 : 0], { n: nombre(n) }); };
+  var nuit = matchMedia('(prefers-color-scheme: dark)').matches;
+  var android = /Android/i.test(navigator.userAgent);
+  // Degrade rose des traces de l'appli (src/carte/couches.ts), de la ligne droite aux virages serres.
+  var ROSES = nuit ? ['#FFE6F3', '#FFB3DB', '#EE7ABD', '#C2339A', '#8A0F73'] : ['#FFC4E1', '#F985C0', '#E0439B', '#B3127A', '#6E0047'];
+
+  function el(nom, classe, texte) {
+    var e = document.createElement(nom);
+    if (classe) e.className = classe;
+    if (texte !== undefined) e.textContent = texte;
+    return e;
+  }
+  function svg(nom, attributs, texte) {
+    var e = document.createElementNS('http://www.w3.org/2000/svg', nom);
+    Object.keys(attributs).forEach(function (a) { e.setAttribute(a, attributs[a]); });
+    if (texte !== undefined) e.textContent = texte;
+    return e;
+  }
+  function duree(s) { var m = Math.round(s / 60); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0'); }
+  function km(m) { return nombre(Math.round(m / 1000)) + ' km'; }
+
+  function couleur(s) {
+    var x = Math.max(0, Math.min(4, s - 1)), i = Math.min(3, Math.floor(x)), f = x - i;
+    var rvb = function (h) { return [1, 3, 5].map(function (k) { return parseInt(h.slice(k, k + 2), 16); }); };
+    var a = rvb(ROSES[i]), b = rvb(ROSES[i + 1]);
+    return 'rgb(' + a.map(function (c, k) { return Math.round(c + (b[k] - c) * f); }).join(',') + ')';
+  }
+  /** Teintes le long d'une ligne, pour `line-gradient`. */
+  function degrade(l) {
+    var cumul = [0];
+    for (var i = 1; i < l.length; i++) {
+      var dx = (l[i][0] - l[i - 1][0]) * Math.cos(l[i][1] * Math.PI / 180), dy = l[i][1] - l[i - 1][1];
+      cumul.push(cumul[i - 1] + Math.sqrt(dx * dx + dy * dy));
+    }
+    var total = cumul[cumul.length - 1] || 1, arrets = [], avant = -1;
+    l.forEach(function (p, i) {
+      var part = cumul[i] / total;
+      if (part - avant < 1 / 200 && i) return;
+      arrets.push(part, couleur(p[2]));
+      avant = part;
+    });
+    return ['interpolate', ['linear'], ['line-progress']].concat(arrets);
+  }
+
+  function dessinerCarte(boite, jours, libre) {
+    var lignes = jours.reduce(function (l, j) { return l.concat(j.lignes); }, []);
+    var points = lignes.reduce(function (l, x) { return l.concat(x); }, []);
+    if (!window.maplibregl || points.length < 2) { boite.hidden = true; return null; }
+    var cadre = points.reduce(function (b, p) { return b.extend([p[0], p[1]]); }, new maplibregl.LngLatBounds([points[0][0], points[0][1]], [points[0][0], points[0][1]]));
+    try {
+      var m = new maplibregl.Map({ container: boite, style: 'https://tiles.openfreemap.org/styles/' + (nuit ? 'dark' : 'liberty'), bounds: cadre, fitBoundsOptions: { padding: libre ? 70 : { top: 40, bottom: 48, left: 62, right: 62 }, maxZoom: 13 }, interactive: libre, cooperativeGestures: libre, attributionControl: { compact: true } });
+      m.on('load', function () {
+        // La mention des sources tient dans le petit « i » : ouverte, elle couvrirait un quart de la carte.
+        if (!libre) { var i = boite.querySelector('.maplibregl-ctrl-attrib'); i.classList.remove('maplibregl-compact-show'); i.removeAttribute('open'); }
+        var routes = m.getStyle().layers.filter(function (c) { return c['source-layer'] === 'transportation'; })[0];
+        m.addSource('relief', { type: 'raster-dem', encoding: 'terrarium', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], tileSize: 512, maxzoom: 11, attribution: 'Relief : Mapzen, Copernicus EU-DEM, SRTM' });
+        m.addLayer({ id: 'relief', type: 'hillshade', source: 'relief', paint: { 'hillshade-exaggeration': nuit ? 0.6 : 0.55, 'hillshade-shadow-color': nuit ? '#000000' : '#4A3F2A', 'hillshade-highlight-color': nuit ? '#5A5A5A' : '#FFFFFF', 'hillshade-accent-color': '#000000' } }, routes && routes.id);
+        var rond = { 'line-join': 'round', 'line-cap': 'round' };
+        lignes.forEach(function (l, i) {
+          m.addSource('trace' + i, { type: 'geojson', lineMetrics: true, data: { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: l.map(function (p) { return [p[0], p[1]]; }) } } });
+          m.addLayer({ id: 'bord' + i, type: 'line', source: 'trace' + i, layout: rond, paint: { 'line-color': nuit ? '#FFFFFF' : '#1A1A1A', 'line-width': 7 } });
+          m.addLayer({ id: 'trace' + i, type: 'line', source: 'trace' + i, layout: rond, paint: { 'line-gradient': degrade(l), 'line-width': 4.5 } });
+        });
+        var cols = jours.reduce(function (l, j) { return l.concat(j.cols); }, []);
+        m.addSource('cols', { type: 'geojson', data: { type: 'FeatureCollection', features: cols.map(function (c) { return { type: 'Feature', properties: { nom: c.nom }, geometry: { type: 'Point', coordinates: [c.lon, c.lat] } }; }) } });
+        m.addLayer({ id: 'cols', type: 'circle', source: 'cols', paint: { 'circle-radius': 5.5, 'circle-color': '#FFFFFF', 'circle-stroke-width': 3, 'circle-stroke-color': '#111111' } });
+        m.addLayer({ id: 'cols-noms', type: 'symbol', source: 'cols', layout: { 'text-field': ['get', 'nom'], 'text-font': ['Noto Sans Bold'], 'text-size': libre ? 16 : 14, 'text-variable-anchor': ['top', 'bottom', 'left', 'right'], 'text-radial-offset': 0.8, 'text-max-width': 9 }, paint: { 'text-color': nuit ? '#F5F5F5' : '#111111', 'text-halo-color': nuit ? '#0E0E0E' : '#FFFFFF', 'text-halo-width': 2 } });
+      });
+      return m;
+    } catch (e) { boite.hidden = true; return null; }
+  }
+
+  /** Une carte par jour visible, pas plus : un telephone n'en garde que quelques-unes ouvertes a la fois. */
+  function carteAuBesoin(boite, jour) {
+    if (!('IntersectionObserver' in window)) return dessinerCarte(boite, [jour], false);
+    var m = null;
+    new IntersectionObserver(function (vus) {
+      var proche = vus[vus.length - 1].isIntersecting;
+      if (proche && !m) m = dessinerCarte(boite, [jour], false);
+      else if (!proche && m) { m.remove(); m = null; }
+    }, { rootMargin: '400px 0px' }).observe(boite);
+  }
+
+  function profil(j) {
+    var a = j.altitudes, L = 358, H = 92, HAUT = j.cols.length ? 44 : 6;
+    var bas = Math.min.apply(null, a), haut = Math.max.apply(null, a), ampleur = Math.max(200, haut - bas);
+    var y = function (alt) { return HAUT + H - 6 - (alt - bas) / ampleur * (H - 10); };
+    var ligne = a.map(function (alt, i) { return (i ? 'L' : 'M') + (i * L / (a.length - 1)).toFixed(1) + ' ' + y(alt).toFixed(1); }).join(' ');
+    var s = svg('svg', { viewBox: '0 0 ' + L + ' ' + (HAUT + H), 'class': 'profil', role: 'img', 'aria-label': dire(T.profil, { n: j.numero }) });
+    s.append(svg('path', { d: ligne + ' L' + L + ' ' + (HAUT + H) + ' L0 ' + (HAUT + H) + ' Z', fill: 'var(--aire)' }), svg('path', { d: ligne, fill: 'none', stroke: 'var(--trace)', 'stroke-width': 3, 'stroke-linejoin': 'round' }));
+    // Les plus hauts d'abord ; un nom qui en couvrirait un autre n'est pas ecrit (il est deja sur la carte).
+    var pris = [];
+    j.cols.filter(function (c) { return c.altitude !== null; }).sort(function (p, q) { return q.altitude - p.altitude; }).forEach(function (c) {
+      var x = c.part * L, large = Math.max(46, c.nom.length * 7.6), g = Math.max(0, Math.min(L - large, x - large / 2));
+      s.append(svg('circle', { cx: x, cy: y(a[Math.round(c.part * (a.length - 1))]), r: 4, fill: '#FFFFFF', stroke: '#111111', 'stroke-width': 2 }));
+      if (pris.some(function (p) { return g < p[1] + 8 && g + large > p[0] - 8; })) return;
+      pris.push([g, g + large]);
+      var ancre = g === 0 ? ['start', 0] : g === L - large ? ['end', L] : ['middle', x];
+      s.append(svg('text', { x: ancre[1], y: 13, 'text-anchor': ancre[0], 'class': 'nom' }, c.nom), svg('text', { x: ancre[1], y: 30, 'text-anchor': ancre[0] }, nombre(c.altitude) + ' m'));
+    });
+    return s;
+  }
+
+  function gpx(nom, j) {
+    var x = function (t) { return t.replace(/[<>&"]/g, function (c) { return { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]; }); };
+    var segments = j.lignes.map(function (l) { return '<trkseg>' + l.map(function (p) { return '<trkpt lat="' + Number(p[1]) + '" lon="' + Number(p[0]) + '"/>'; }).join('') + '</trkseg>'; }).join('');
+    return '<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Virolos" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>' + x(nom) + '</name>' + segments + '</trk></gpx>';
+  }
+
+  function blocJour(v, j) {
+    var b = el('article', 'jour'), titre = el('div', 'titre'), nomJour = dire(T.jour, { n: j.numero });
+    titre.append(el('h2', '', nomJour), el('span', 'date', new Date(j.jour + 'T12:00:00').toLocaleDateString(langue, { weekday: 'long', day: 'numeric', month: 'long' })));
+    b.append(titre);
+    if (j.phrase) b.append(el('p', 'phrase', j.phrase));
+    if (j.lignes.length) {
+      var carte = el('div', 'carte');
+      carte.setAttribute('role', 'img');
+      carte.setAttribute('aria-label', dire(T.carte, { n: j.numero }));
+      b.append(carte);
+      b.append(el('span', 'credit', '© OpenStreetMap'));
+      carteAuBesoin(carte, j);
+    }
+    var chiffres = el('div', 'chiffres');
+    [[km(j.distance_m), T.roules], [duree(j.duree_s), T.route]].concat(j.cols.length ? [[nombre(j.cols.length), T.col[j.cols.length > 1 ? 1 : 0]]] : []).forEach(function (c) {
+      var x = el('span'); x.append(el('b', '', c[0]), c[1]); chiffres.append(x);
+    });
+    b.append(chiffres);
+    if (j.altitudes && j.altitudes.length > 1) b.append(profil(j));
+    if (j.photos.length) {
+      var photos = el('div', 'photos');
+      j.photos.forEach(function (adresse, i) {
+        var a = el('a'), img = el('img');
+        a.href = adresse; a.target = '_blank'; a.rel = 'noopener';
+        img.src = adresse; img.loading = 'lazy'; img.alt = dire(T.photo, { i: i + 1, n: j.numero });
+        a.append(img); photos.append(a);
+      });
+      b.append(photos);
+    }
+    if (j.lignes.length) {
+      // Android : l'appli prepare le trajet, ou s'installe. Ailleurs : un fichier GPX, lu par tous les GPS.
+      var r = el('a', 'bouton', android ? T.rouler : T.gpx);
+      if (android) r.href = 'intent://journal-ami/' + jeton + '?jour=' + j.jour + '#Intent;scheme=applimoto;package=' + PAQUET + ';S.browser_fallback_url=' + encodeURIComponent(new URL('../telecharger/', location.href).href) + ';end';
+      else {
+        r.href = URL.createObjectURL(new Blob([gpx(v.nom + ', ' + nomJour, j)], { type: 'application/gpx+xml' }));
+        r.download = 'virolos-' + j.jour + '.gpx';
+      }
+      b.append(r);
+    }
+    return b;
+  }
+
+  function montrer(v) {
+    $('nom').textContent = v.nom;
+    document.title = v.nom + ' · Virolos';
+    if (!v.jours.length) { $('resume').textContent = T.vide; return; }
+    var somme = function (f) { return v.jours.reduce(function (s, j) { return s + f(j); }, 0); };
+    var cols = somme(function (j) { return j.cols.length; });
+    var resume = [compte(T.jours, v.jours.length), km(somme(function (j) { return j.distance_m; }))].concat(cols ? [compte(T.cols, cols)] : []).join(', ');
+    $('resume').textContent = v.prenom ? dire(T.roadtrip, { p: v.prenom, r: resume }) : resume;
+    // « Demain soir » seulement tant que le voyage continue.
+    var recent = Date.now() - new Date(v.jours[0].jour + 'T12:00:00').getTime() < 36 * 3600e3;
+    if (recent && v.jours_prevus && v.jours[0].numero < v.jours_prevus) { $('suite').textContent = T.suite; $('suite').hidden = false; }
+    v.jours.forEach(function (j) { $('jours').append(blocJour(v, j)); });
+    if (matchMedia('(min-width: 900px)').matches && v.jours.some(function (j) { return j.lignes.length; })) {
+      $('ensemble').hidden = false;
+      dessinerCarte($('ensemble'), v.jours, true);
+    }
+  }
+
+  $('nom').textContent = T.titre; $('resume').textContent = T.attente;
+  $('ensemble').setAttribute('aria-label', T.ensemble);
+  $('envie').textContent = T.envie; $('promesse').textContent = T.promesse; $('installer').textContent = T.installer;
+
+  var jeton = location.hash.slice(1).replace(/[^A-Za-z0-9_-]/g, '');
+  var page = new Promise(function (ok) { addEventListener('load', ok); });
+  function absente() { $('nom').textContent = T.absente; $('resume').textContent = T.absente_detail; }
+  if (!jeton) absente();
+  else
+    fetch(SERVEUR, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jeton: jeton }) })
+      .then(function (r) {
+        if (r.status === 404) return absente();
+        if (!r.ok) throw new Error(r.status);
+        // La bibliotheque de cartes arrive avec la page ; bloquee, elle ne retient pas le reste.
+        return Promise.all([r.json(), Promise.race([page, new Promise(function (ok) { setTimeout(ok, 4000); })])]).then(function (x) { montrer(x[0]); });
+      })
+      .catch(function () { $('resume').textContent = T.reseau; });
+  addEventListener('hashchange', function () { location.reload(); });
+</script>
+<script defer src="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js" integrity="sha384-X6kbdejl82fAIaiA17OIV7LfhWyT6rQvwuUjE6h1+vcrMM+DMjVkzy6lgHDrNksF" crossorigin="anonymous"></script>
+</body>
+</html>
