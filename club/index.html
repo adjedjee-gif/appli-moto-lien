@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virolos : un club t’attend</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<style>
+  body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #FFFFFF; color: #111111; display: flex; min-height: 100vh; align-items: center; justify-content: center; }
+  main { max-width: 420px; padding: 32px 24px; text-align: center; }
+  h1 { font-size: 26px; margin: 16px 0 8px; }
+  p { font-size: 17px; line-height: 1.45; margin: 8px 0; }
+  .logo { width: 88px; height: 88px; border-radius: 22px; background: #FFB000; display: inline-flex; align-items: center; justify-content: center; font-size: 56px; font-weight: 800; color: #111111; }
+  a.bouton { display: block; margin: 12px 0; padding: 16px; border-radius: 16px; background: #FFB000; color: #111111; font-weight: 700; font-size: 18px; text-decoration: none; }
+  [hidden] { display: none !important; }
+  a.second { background: #F2F3F5; border: 1px solid #C9CED6; }
+  .petit { font-size: 14px; color: #4A5361; }
+  @media (prefers-color-scheme: dark) { body { background: #0E0E0E; color: #F2F2F2; } a.second { background: #1E232B; border-color: #3A414C; color: #F2F2F2; } .petit { color: #B4BAC4; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="logo" aria-hidden="true">V</div>
+  <h1 id="titre"></h1>
+  <p id="texte" aria-live="polite"></p>
+  <a class="bouton" id="ouvrir" href="#"></a>
+  <a class="bouton second" id="store" href="#"></a>
+</main>
+<script>
+  // Invitation d'un club (lien ou QR code) : son nom vient de `apercu_club`, qui ne rend rien sans le code.
+  // Rejoindre se fait dans l'appli.
+  var SERVEUR = 'https://dadzlzfvgpcraradqojh.supabase.co/rest/v1/rpc/apercu_club';
+  // Cle publique du projet (la meme que dans l'appli) : elle n'ouvre que ce qui est lisible sans compte.
+  var CLE = 'sb_publishable_gqxXf8EzDhuFCEM6JKSMng_9sA9H55Q';
+  var PAQUET = 'fr.applimoto.app';
+  var PLAY = 'https://play.google.com/store/apps/details?id=' + PAQUET;
+  // A remplir quand l'appli sera publiee sur l'App Store.
+  var APP_STORE = '';
+  var TEXTES = {
+    fr: { titre: 'Un club t’attend sur Virolos', ouvrir: 'Rejoindre le club', nom: 'Le club « {n} » t’attend sur Virolos', perime: 'Cette invitation ne marche plus', perime_detail: 'Demande un nouveau lien au club.', store: 'Installer Virolos', apres: 'Après l’installation, touche à nouveau ce lien.', ordi: 'Ouvre ce lien sur ton téléphone, avec Virolos.' },
+    en: { titre: 'A club is waiting for you on Virolos', ouvrir: 'Join the club', nom: 'The club “{n}” is waiting for you on Virolos', perime: 'This invitation no longer works', perime_detail: 'Ask the club for a new link.', store: 'Get Virolos', apres: 'Once installed, tap this link again.', ordi: 'Open this link on your phone, with Virolos.' },
+    de: { titre: 'Ein Club wartet auf dich bei Virolos', ouvrir: 'Dem Club beitreten', nom: 'Der Club „{n}“ wartet auf dich bei Virolos', perime: 'Diese Einladung funktioniert nicht mehr', perime_detail: 'Bitte den Club um einen neuen Link.', store: 'Virolos installieren', apres: 'Tippe nach der Installation noch einmal auf diesen Link.', ordi: 'Öffne diesen Link auf deinem Handy mit Virolos.' },
+    it: { titre: 'Un club ti aspetta su Virolos', ouvrir: 'Entra nel club', nom: 'Il club «{n}» ti aspetta su Virolos', perime: 'Questo invito non funziona più', perime_detail: 'Chiedi un nuovo link al club.', store: 'Installa Virolos', apres: 'Dopo l’installazione, tocca di nuovo questo link.', ordi: 'Apri questo link sul telefono, con Virolos.' },
+    es: { titre: 'Un club te espera en Virolos', ouvrir: 'Unirme al club', nom: 'El club «{n}» te espera en Virolos', perime: 'Esta invitación ya no funciona', perime_detail: 'Pide un enlace nuevo al club.', store: 'Instalar Virolos', apres: 'Después de instalarla, vuelve a tocar este enlace.', ordi: 'Abre este enlace en tu teléfono, con Virolos.' }
+  };
+  var langue = (navigator.languages || [navigator.language || 'fr']).map(function (l) { return l.slice(0, 2); }).filter(function (l) { return TEXTES[l]; })[0] || 'fr';
+  var T = TEXTES[langue];
+  document.documentElement.lang = langue;
+  function $(x) { return document.getElementById(x); }
+  var q = new URLSearchParams(location.search);
+  var android = /Android/i.test(navigator.userAgent);
+  var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  var code = (q.get('code') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
+  if (!code) location.replace('../telecharger/');
+  else {
+    preparer('club/rejoindre?code=' + code);
+    fetch(SERVEUR, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CLE }, body: JSON.stringify({ p_code: code }) })
+      .then(function (r) {
+        if (!r.ok) throw new Error(r.status);
+        return r.json();
+      })
+      .then(function (c) {
+        if (c) { $('titre').textContent = T.nom.replace('{n}', c.nom); return; }
+        $('titre').textContent = T.perime; $('texte').textContent = T.perime_detail; $('ouvrir').hidden = true;
+      })
+      // Sans reseau, ou avant que la base connaisse les clubs : le bouton suffit.
+      .catch(function () {});
+  }
+
+  // Un ordinateur n'a pas l'appli : le texte dit d'ouvrir le lien sur le telephone.
+  function preparer(chemin) {
+    var ici = location.origin + location.pathname + location.search + '&vue=1';
+    var schema = 'applimoto://' + chemin;
+    var lien = android ? 'intent://' + chemin + '#Intent;scheme=applimoto;package=' + PAQUET + ';S.browser_fallback_url=' + encodeURIComponent(ici) + ';end' : schema;
+    $('titre').textContent = T.titre;
+    $('texte').textContent = android || ios ? T.apres : T.ordi;
+    $('ouvrir').textContent = T.ouvrir; $('ouvrir').href = lien; $('ouvrir').hidden = !android && !ios;
+    $('store').textContent = T.store; $('store').href = ios ? APP_STORE : PLAY; $('store').hidden = !android && !(ios && APP_STORE);
+    // Sans l'appli, Android revient ici avec &vue=1 : la page reste alors ouverte.
+    if (q.get('vue') === '1') return;
+    if (android) location.replace(lien);
+    else if (ios && APP_STORE) location.href = schema;
+  }
+</script>
+</body>
+</html>
