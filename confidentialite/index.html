@@ -20,7 +20,7 @@
 <body>
 <main>
 <h1>Politique de confidentialité</h1>
-<p class="petit">Virolos, bêta, version 4 du 26 décembre 2026</p>
+<p class="petit">Virolos, bêta, version 5 du 27 décembre 2026</p>
 <section>
 <h2>1. Responsable du traitement</h2>
 <p class="bref"><strong>En bref :</strong> Une seule personne, joignable à contact@virolos.com.</p>
@@ -43,6 +43,9 @@
 <li>Balades roulées (date, durée, distance, vitesses, tracé simplifié à 15 m, statistiques de pilotage), avis et notes ; le tracé complet reste sur le téléphone : Bilans, historique, synchronisation. Base légale : exécution du contrat.</li>
 <li>Analyse des balades et signaux de choc pendant la bêta : Améliorer itinéraires, guidage, sécurité ; recherche et développement de la détection de chute. Base légale : exécution du contrat de test (article 13 des CGU).</li>
 <li>Balades publiées, avis, signalements de route : Les montrer aux autres dans la Communauté. Base légale : exécution du contrat, à ton initiative.</li>
+<li>Avis sur un lieu (note, réponses aux questions, texte facultatif, nom de ta moto) : Aider les autres motards à choisir. Les autres comptes voient ton pseudo, ta moto, ta note, ton texte et le mois, jamais ton e-mail ni le jour exact. Une réponse sans note compte seulement dans les totaux du lieu. Base légale : exécution du contrat, à ton initiative.</li>
+<li>Signalement d’un avis (motif, texte facultatif) : Retirer les avis faux ou choquants. L’auteur de l’avis ne sait pas qui l’a signalé. Base légale : intérêt légitime.</li>
+<li>Lieux gardés et listes (nom, position, mot facultatif, membres de la liste) : Retrouver tes lieux sur tes appareils et les partager si tu le veux. Base légale : exécution du contrat.</li>
 <li>Position, pseudo, photo, état et messages dans une sortie de groupe : Faire rouler le groupe ensemble. Base légale : exécution du contrat, quand tu rejoins une sortie.</li>
 <li>Prénom et numéro de tes proches, ce qu’ils reçoivent : Les prévenir de ton départ, de ton arrivée, d’un retard ou d’une alerte. Base légale : intérêt légitime : ta sécurité.</li>
 <li>Dernière position et tracé prévu sur le lien de suivi : Montrer à tes proches où tu en es. Base légale : intérêt légitime : ta sécurité.</li>
@@ -74,14 +77,15 @@
 <li>Google (Firebase) : notifications sur le téléphone. Reçoit : identifiant de notification. Lieu : États-Unis (Data Privacy Framework).</li>
 <li>Google, Telegram : connexion, si tu les as reliés ; messages Telegram aux proches. Reçoit : ce que ces services transmettent à la connexion ; texte du message. Lieu : États-Unis / Royaume-Uni et autres.</li>
 <li>OpenFreeMap, Amazon (relief), instituts géographiques européens (photos aériennes) : afficher la carte. Reçoit : adresse IP, zone affichée. Lieu : UE et États-Unis.</li>
+<li>unpkg : afficher la carte sur les pages de partage (suivi, voyage, trajet, liste). Reçoit : adresse IP. Lieu : monde (réseau Cloudflare).</li>
 <li>Photon (Komoot), Nominatim (OpenStreetMap) : chercher une adresse. Reçoit : adresse IP, texte recherché. Lieu : Allemagne, Royaume-Uni.</li>
-<li>Overpass : stations, hôtels, restaurants. Reçoit : adresse IP, zone. Lieu : Allemagne.</li>
+<li>Overpass : stations, hôtels, restaurants, garages, cols et points de vue. Reçoit : adresse IP, zone. Lieu : Allemagne.</li>
 <li>Open-Meteo : météo du trajet. Reçoit : points du trajet. Lieu : Suisse, UE.</li>
 <li>Google ML Kit : lire un ticket de caisse, sur ton téléphone. Reçoit : ni la photo ni son texte ; seulement des mesures techniques d’utilisation de l’outil (appareil, version, durée). Lieu : États-Unis (Data Privacy Framework).</li>
 <li>Frankfurter (frankfurter.dev) : taux de change des dépenses en devises. Reçoit : adresse IP, deux devises et une date. Lieu : monde (réseau Cloudflare).</li>
 <li>Stay22 : réservation, quand tu touches « Réserver ». Reçoit : lieu et dates du soir choisi. Lieu : Canada.</li>
 </ul>
-<p>Tes proches reçoivent tes messages et ton lien de suivi ; les membres d’une sortie voient ce qui est décrit au point 3 ; la Communauté voit ce que tu publies, sans ton e-mail ; toute personne qui a le lien de ton journal de voyage voit ce que tu y as envoyé, et rien d’autre ; les membres d’un voyage préparé à plusieurs voient ce qui est décrit au point 10 ; les membres d’un carnet de dépenses voient ce qui est décrit au point 11.</p>
+<p>Tes proches reçoivent tes messages et ton lien de suivi ; les membres d’une sortie voient ce qui est décrit au point 3 ; la Communauté voit ce que tu publies, sans ton e-mail ; toute personne qui a le lien de ton journal de voyage voit ce que tu y as envoyé, et rien d’autre ; les membres d’un voyage préparé à plusieurs voient ce qui est décrit au point 10 ; les membres d’un carnet de dépenses voient ce qui est décrit au point 11. Les membres d’une liste partagée voient ses lieux, les mots qui les accompagnent et le pseudo des autres membres. Toute personne qui a le lien d’une liste voit sans compte son nom, le pseudo de son créateur, et le nom et la position de ses lieux, mais pas les mots.</p>
 </section>
 <section>
 <h2>6. Combien de temps</h2>
@@ -92,6 +96,9 @@
 <li>Signalements de route : 48 h (sol glissant) ou 7 jours (travaux), relancés par chaque confirmation, puis effacés.</li>
 <li>Trajets envoyés au téléphone : 30 jours.</li>
 <li>Compte, trajets, balades, avis, photo de groupe : jusqu’à ce que tu les supprimes, ou au plus tard 3 mois après la fin de la bêta, sauf si tu continues avec la version publique.</li>
+<li>Avis, lieux gardés et listes : jusqu’à ce que tu les supprimes ou que tu supprimes ton compte. Quand une liste est supprimée, chacun garde les lieux qu’il y avait ajoutés.</li>
+<li>Lien d’une liste : 7 jours au plus ; son créateur peut le couper avant.</li>
+<li>Signalement d’un avis : effacé avec l’avis, ou avec le compte de la personne qui l’a signalé.</li>
 <li>Journal de voyage : jusqu’à ce que tu retires la page, supprimes le roadtrip ou ton compte.</li>
 <li>Lien d’invitation à un voyage préparé à plusieurs : 7 jours au plus. Journal des modifications : 60 jours, 200 modifications au plus. Copie d’un voyage supprimé par l’organisateur : 30 jours.</li>
 <li>Dépenses partagées : photos de factures effacées 3 mois après que tous les comptes sont réglés, carnet 12 mois après ; carnet jamais réglé : 24 mois sans mouvement ; carnet sans aucun membre restant : la nuit suivante.</li>

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Virolos : une liste de lieux à partager</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#FFB000">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css" integrity="sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK" crossorigin="anonymous">
+<style>
+  :root { --fond: #FFFFFF; --texte: #111111; --discret: #4A5361; --bord: #C9CED6; --surface: #F2F3F5; --lieu: #0B6B8F; }
+  @media (prefers-color-scheme: dark) { :root { --fond: #12161C; --texte: #F4F6F8; --discret: #B4BAC4; --bord: #3A414C; --surface: #1E232B; --lieu: #5CC8F0; } }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { display: flex; flex-direction: column; position: relative; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--fond); color: var(--texte); }
+  #carte { flex: 1; min-height: 0; background: var(--surface); }
+  #panneau { padding: 18px 20px calc(18px + env(safe-area-inset-bottom)); border-top: 1px solid var(--bord); background: var(--fond); }
+  .marque { font-size: 15px; font-weight: 700; color: var(--discret); margin: 0; }
+  h1 { font-size: 25px; line-height: 1.2; margin: 2px 0 10px; overflow-wrap: anywhere; }
+  p { margin: 6px 0 0; font-size: 15px; line-height: 1.4; }
+  .discret { color: var(--discret); }
+  ol { margin: 0 0 10px; padding-left: 22px; font-size: 16px; line-height: 1.6; max-height: 26vh; overflow: auto; }
+  li.autres { list-style: none; color: var(--discret); }
+  .boutons { display: flex; gap: 10px; margin-top: 14px; }
+  a.bouton { flex: 1; min-height: 52px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 8px 12px; border-radius: 14px; background: #FFB000; color: #111111; font-weight: 700; font-size: 16px; text-decoration: none; }
+  a.second { background: var(--surface); border: 1px solid var(--bord); color: var(--texte); }
+  a:focus-visible { outline: 3px solid var(--texte); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  body.sans-carte { justify-content: center; } body.sans-carte #carte { display: none; } body.sans-carte #panneau { border: 0; width: 100%; max-width: 460px; margin: 0 auto; }
+  @media (min-width: 800px) { body:not(.sans-carte) #panneau { position: absolute; left: 20px; bottom: 28px; width: 400px; border: 1px solid var(--bord); border-radius: 20px; } }
+</style>
+</head>
+<body class="sans-carte">
+<div id="carte" role="img"></div>
+<main id="panneau">
+  <p class="marque">Virolos</p>
+  <h1 id="nom"></h1>
+  <ol id="lieux" hidden></ol>
+  <p id="detail" class="discret" aria-live="polite"></p>
+  <div class="boutons">
+    <a class="bouton" id="ouvrir" href="#"></a>
+    <a class="bouton second" id="store" href="#"></a>
+  </div>
+</main>
+<script>
+  // Liste de lieux partagee : apercu lu sans compte par la fonction
+  // `apercu_liste`, qui ne rend rien sans le code. Rejoindre se fait dans l'appli ; sans elle, on
+  // revient ici (&vue=1).
+  var SERVEUR = 'https://dadzlzfvgpcraradqojh.supabase.co/rest/v1/rpc/apercu_liste';
+  // Cle publique du projet (la meme que dans l'appli) : elle n'ouvre que ce qui est lisible sans compte.
+  var CLE = 'sb_publishable_gqxXf8EzDhuFCEM6JKSMng_9sA9H55Q';
+  var PAQUET = 'fr.applimoto.app';
+  var PLAY = 'https://play.google.com/store/apps/details?id=' + PAQUET;
+  // A remplir quand l'appli sera publiee sur l'App Store.
+  var APP_STORE = '';
+  var TEXTES = {
+    fr: { attente: 'J’ouvre la liste…', partage: '{p} partage ses lieux avec toi', un: '{n} lieu', n: '{n} lieux', autres: 'et {n} autres', ouvrir: 'Voir dans Virolos', store: 'Installer Virolos', ordi: 'Ouvre ce lien sur ton téléphone, avec Virolos, pour garder ces lieux.', apres: 'Après l’installation, touche à nouveau ce lien.', titre: 'Une liste de lieux à partager', carte: 'Carte des lieux', motard: 'Un motard', perime: 'Ce lien ne marche plus', perime_detail: 'Il a plus de 7 jours ou il a été coupé. Demande un nouveau lien.', reseau: 'Pas de connexion. Recharge la page pour réessayer.' },
+    en: { attente: 'Opening the list…', partage: '{p} is sharing places with you', un: '{n} place', n: '{n} places', autres: 'and {n} more', ouvrir: 'Open in Virolos', store: 'Get Virolos', ordi: 'Open this link on your phone, with Virolos, to save these places.', apres: 'Once installed, tap this link again.', titre: 'A list of places to share', carte: 'Map of the places', motard: 'A rider', perime: 'This link no longer works', perime_detail: 'It is more than 7 days old or it was turned off. Ask for a new link.', reseau: 'No connection. Reload the page to try again.' },
+    de: { attente: 'Ich öffne die Liste…', partage: '{p} teilt Orte mit dir', un: '{n} Ort', n: '{n} Orte', autres: 'und {n} weitere', ouvrir: 'In Virolos ansehen', store: 'Virolos installieren', ordi: 'Öffne diesen Link auf deinem Handy mit Virolos, um dir diese Orte zu merken.', apres: 'Tippe nach der Installation noch einmal auf diesen Link.', titre: 'Eine Liste mit Orten', carte: 'Karte der Orte', motard: 'Ein Biker', perime: 'Dieser Link funktioniert nicht mehr', perime_detail: 'Er ist älter als 7 Tage oder wurde abgeschaltet. Bitte um einen neuen Link.', reseau: 'Keine Verbindung. Lade die Seite neu.' },
+    it: { attente: 'Apro la lista…', partage: '{p} condivide i suoi luoghi con te', un: '{n} luogo', n: '{n} luoghi', autres: 'e altri {n}', ouvrir: 'Vedi in Virolos', store: 'Installa Virolos', ordi: 'Apri questo link sul telefono, con Virolos, per salvare questi luoghi.', apres: 'Dopo l’installazione, tocca di nuovo questo link.', titre: 'Una lista di luoghi da condividere', carte: 'Mappa dei luoghi', motard: 'Un motociclista', perime: 'Questo link non funziona più', perime_detail: 'Ha più di 7 giorni o è stato disattivato. Chiedi un nuovo link.', reseau: 'Nessuna connessione. Ricarica la pagina per riprovare.' },
+    es: { attente: 'Abriendo la lista…', partage: '{p} comparte sus lugares contigo', un: '{n} lugar', n: '{n} lugares', autres: 'y {n} más', ouvrir: 'Ver en Virolos', store: 'Instalar Virolos', ordi: 'Abre este enlace en tu teléfono, con Virolos, para guardar estos lugares.', apres: 'Después de instalarla, vuelve a tocar este enlace.', titre: 'Una lista de lugares para compartir', carte: 'Mapa de los lugares', motard: 'Un motero', perime: 'Este enlace ya no funciona', perime_detail: 'Tiene más de 7 días o se ha desactivado. Pide un enlace nuevo.', reseau: 'Sin conexión. Recarga la página para volver a intentarlo.' }
+  };
+  var langue = (navigator.languages || [navigator.language || 'fr']).map(function (l) { return l.slice(0, 2); }).filter(function (l) { return TEXTES[l]; })[0] || 'fr';
+  var T = TEXTES[langue];
+  document.documentElement.lang = langue;
+  function $(x) { return document.getElementById(x); }
+
+  var q = new URLSearchParams(location.search);
+  var code = (q.get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  var android = /Android/i.test(navigator.userAgent);
+  var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  var ici = location.origin + location.pathname + '?c=' + code + '&vue=1';
+  var schema = 'applimoto://l/' + code;
+  var lienAppli = android ? 'intent://l/' + code + '#Intent;scheme=applimoto;package=' + PAQUET + ';S.browser_fallback_url=' + encodeURIComponent(ici) + ';end' : schema;
+  $('nom').textContent = T.titre;
+  $('detail').textContent = T.attente;
+  $('carte').setAttribute('aria-label', T.carte);
+  $('ouvrir').textContent = T.ouvrir; $('store').textContent = T.store;
+  // Un ordinateur n'a pas l'appli : le texte dit d'ouvrir le lien sur le telephone.
+  $('ouvrir').href = lienAppli; $('ouvrir').hidden = !android && !ios;
+  $('store').href = ios ? APP_STORE : PLAY; $('store').hidden = !android && !(ios && APP_STORE);
+
+  var lieux = [], charge = false;
+
+  function dire(titre, detail) { $('nom').textContent = titre; $('detail').textContent = detail; }
+
+  function carte() {
+    if (!charge || !window.maplibregl || !lieux.length) return;
+    document.body.classList.remove('sans-carte');
+    var nuit = matchMedia('(prefers-color-scheme: dark)').matches;
+    var points = lieux.map(function (l) { return [l.lon, l.lat]; });
+    var bords = points.reduce(function (b, p) { return b.extend(p); }, new maplibregl.LngLatBounds(points[0], points[0]));
+    var marge = innerWidth >= 800 ? { top: 50, right: 50, bottom: 50, left: 460 } : 40;
+    try {
+      var m = new maplibregl.Map({ container: 'carte', style: 'https://tiles.openfreemap.org/styles/' + (nuit ? 'dark' : 'liberty'), bounds: bords, fitBoundsOptions: { padding: marge, maxZoom: 13 }, attributionControl: { compact: true } });
+      m.on('load', function () {
+        m.addSource('lieux', { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'MultiPoint', coordinates: points } } });
+        m.addLayer({ id: 'lieux', type: 'circle', source: 'lieux', paint: { 'circle-radius': 9, 'circle-color': getComputedStyle(document.documentElement).getPropertyValue('--lieu').trim(), 'circle-stroke-width': 3, 'circle-stroke-color': nuit ? '#111111' : '#FFFFFF' } });
+      });
+    } catch (e) { document.body.classList.add('sans-carte'); }
+  }
+
+  var MONTRES = 8;
+  function ligne(texte) { var li = document.createElement('li'); li.textContent = texte; $('lieux').append(li); return li; }
+  function montrer(a) {
+    lieux = a.lieux;
+    var n = lieux.length;
+    dire(a.nom, T.partage.replace('{p}', a.createur || T.motard) + (n ? ' (' + (n > 1 ? T.n : T.un).replace('{n}', n) + ')' : '') + '. ' + (android || ios ? T.apres : T.ordi));
+    document.title = a.nom + ' · Virolos';
+    lieux.slice(0, MONTRES).forEach(function (l) { ligne(l.nom); });
+    if (n > MONTRES) ligne(T.autres.replace('{n}', n - MONTRES)).className = 'autres';
+    $('lieux').hidden = !n;
+    charge = true;
+    carte();
+  }
+
+  if (!code) location.replace('../telecharger/');
+  else {
+    fetch(SERVEUR, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CLE }, body: JSON.stringify({ p_code: code }) })
+      .then(function (r) {
+        if (!r.ok) throw new Error(r.status);
+        return r.json();
+      })
+      .then(function (a) {
+        if (a) return montrer(a);
+        $('ouvrir').hidden = true;
+        dire(T.perime, T.perime_detail);
+      })
+      .catch(function () { dire(T.titre, T.reseau); });
+    if (q.get('vue') !== '1') {
+      if (android) location.replace(lienAppli);
+      else if (ios && APP_STORE) location.href = schema;
+    }
+    // La carte se charge apres : le nom et les lieux s'affichent meme si elle tarde ou echoue.
+    addEventListener('load', carte);
+  }
+</script>
+<script defer src="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js" integrity="sha384-X6kbdejl82fAIaiA17OIV7LfhWyT6rQvwuUjE6h1+vcrMM+DMjVkzy6lgHDrNksF" crossorigin="anonymous"></script>
+</body>
+</html>
