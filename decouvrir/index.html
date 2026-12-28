@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Virolos, la route pour le plaisir</title>
+<meta name="description" content="L’appli de guidage moto et auto qui choisit les virages, les cols et les forêts.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Virolos">
+<meta property="og:title" content="Virolos, la route pour le plaisir">
+<meta property="og:description" content="L’appli de guidage moto et auto qui choisit les virages, les cols et les forêts.">
+<meta property="og:image" content="https://adjedjee-gif.github.io/appli-moto-lien/decouvrir/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- A retirer au lancement public : d'ici la, la page ne se trouve que par les liens des messages. -->
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFB000">
+<link rel="icon" href="logo-v.png">
+<style>
+  /* Unbounded et Barlow : licence OFL. */
+  @font-face { font-family: Unbounded; font-weight: 700; font-display: swap; src: url(unbounded-700.woff2) format('woff2'); }
+  @font-face { font-family: Barlow; font-weight: 500; font-display: swap; src: url(../voyage/barlow-500.woff2) format('woff2'); }
+  @font-face { font-family: Barlow; font-weight: 700; font-display: swap; src: url(../voyage/barlow-700.woff2) format('woff2'); }
+  :root { --ambre: #FFB000; --nuit: #111111; --fond: #FFFFFF; --texte: #111111; --rose: #B3127A; --marge: clamp(20px, 5vw, 72px); }
+  @media (prefers-color-scheme: dark) { :root { --fond: #0E0E0E; --texte: #F5F5F5; --rose: #EE7ABD; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 500 19px/1.5 Barlow, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--fond); color: var(--texte); -webkit-text-size-adjust: 100%; }
+  h1, h2, h3, p { margin: 0; }
+  h1, h2, .nom { font-family: Unbounded, Barlow, system-ui, sans-serif; font-weight: 700; letter-spacing: -.02em; text-wrap: balance; }
+  h2 { font-size: clamp(27px, 3.6vw, 46px); line-height: 1.15; }
+  h3 { font-size: 24px; line-height: 1.25; font-weight: 700; }
+  a:focus-visible { outline: 3px solid var(--texte); outline-offset: 4px; }
+
+  .tete { position: relative; overflow: hidden; background: var(--ambre); color: var(--nuit); min-height: min(100svh, 860px); display: flex; flex-direction: column; padding: calc(24px + env(safe-area-inset-top)) var(--marge) 48px; }
+  .tete a:focus-visible, .fin a:focus-visible { outline-color: var(--nuit); }
+  .nom { position: relative; font-size: 22px; }
+  .route { position: absolute; right: -9vw; top: -13%; height: 126%; max-width: 72vw; width: auto; }
+  .accroche { position: relative; margin: auto 0; max-width: 6.4em; font-size: clamp(38px, 5.4vw, 84px); line-height: 1.02; }
+  .propos { position: relative; max-width: 27em; font-size: 21px; line-height: 1.4; }
+  .appel { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 60px; margin-top: 24px; padding: 12px 28px; border-radius: 14px; background: var(--nuit); color: #FFFFFF; font-size: 19px; font-weight: 700; text-decoration: none; }
+  .note { position: relative; margin-top: 12px; font-size: 16px; }
+
+  .bloc { padding: clamp(64px, 9vw, 128px) var(--marge); }
+  .modes { display: grid; gap: 48px; margin-top: 48px; }
+  .modes img, .duo img { display: block; width: 100%; height: auto; border-radius: 22px; box-shadow: 0 0 0 1px #8886; }
+  .modes img { margin-bottom: 20px; }
+  .modes p, .liste p { max-width: 30em; margin-top: 4px; }
+  .carte { display: grid; background: #EDEFEA; color: var(--nuit); }
+  .carte img { display: block; width: 100%; height: clamp(340px, 60vw, 640px); object-fit: cover; object-position: 60% 45%; }
+  .carte div { padding: 40px var(--marge) 48px; align-self: center; }
+  .carte p { margin-top: 14px; max-width: 28em; }
+  .carte .credit { font-size: 14px; }
+  .surligne { background: linear-gradient(transparent 58%, #FF7FCB 58%, #FF7FCB 92%, transparent 92%); }
+  .duo { display: grid; gap: 48px; align-items: center; }
+  .duo img { max-width: 400px; margin: 0 auto; }
+  .liste { display: grid; gap: 28px; margin-top: 32px; }
+  .fin { background: var(--ambre); color: var(--nuit); padding: clamp(56px, 8vw, 104px) var(--marge); }
+  .fin h2 { max-width: 15em; }
+  footer { padding: 28px var(--marge) calc(36px + env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; gap: 10px 28px; font-size: 16px; }
+  footer a { color: inherit; padding: 8px 0; }
+
+  @media (max-width: 799px) {
+    .route { position: relative; order: 2; align-self: flex-end; right: auto; top: auto; height: 44svh; max-width: none; margin: 8px -30vw 20px 0; }
+    .accroche { max-width: none; margin: 32px 0 0; }
+    .propos { order: 3; }
+    .tete > div { order: 4; } .tete > .note { order: 5; }
+  }
+  @media (min-width: 800px) {
+    .propos { max-width: 21em; }
+    .modes { grid-template-columns: repeat(3, minmax(0, 380px)); justify-content: space-between; gap: 40px; }
+      .trois { grid-template-columns: repeat(3, 1fr); gap: 40px; }
+    .carte { grid-template-columns: 1.35fr 1fr; }
+    .duo { grid-template-columns: 1fr 1.2fr; gap: 8vw; }
+    .duo.inverse img { order: 2; }
+  }
+  /* Une seule animation : la route du logo se trace a l'ouverture. */
+  @media (prefers-reduced-motion: no-preference) {
+    .route .trait { stroke-dasharray: 1; animation: tracer 1.3s cubic-bezier(.6, 0, .2, 1) both; }
+    .route .milieu { animation: venir .4s 1.1s both; }
+    @keyframes tracer { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+    @keyframes venir { from { opacity: 0; } }
+  }
+</style>
+</head>
+<body>
+<header class="tete">
+  <svg class="route" viewBox="20 20 160 160" aria-hidden="true" fill="none" stroke-linecap="round"><path class="trait" pathLength="1" stroke="#111111" stroke-width="28" d="M44 46 C64 46 72 74 81 102 C89 128 92 154 100 154 C108 154 111 128 119 102 C128 74 136 46 156 46"/><path class="milieu" stroke="#FFB000" stroke-width="3.5" stroke-dasharray="9 9" d="M44 46 C64 46 72 74 81 102 C89 128 92 154 100 154 C108 154 111 128 119 102 C128 74 136 46 156 46"/></svg>
+  <p class="nom">Virolos</p>
+  <h1 class="accroche" data-t="promesse">La route pour le plaisir</h1>
+  <p class="propos" data-t="propos">L’appli de guidage moto et auto qui choisit les virages, les cols et les forêts.</p>
+  <div><a class="appel" data-appel href="mailto:contact@virolos.com?subject=Virolos" data-t="essayer">Demander à l’essayer</a></div>
+  <p class="note" data-note data-t="beta">Version d’essai sur Android, sur invitation.</p>
+</header>
+<main>
+  <section class="bloc">
+    <h2 data-t="modes">Tu as deux heures, un but ou une semaine ?</h2>
+    <div class="modes">
+      <div>
+        <img src="impro.jpg" width="720" height="1290" alt="" loading="lazy">
+        <h3 data-t="impro">Impro</h3>
+        <p data-t="impro_texte">Dis combien de temps tu as. Virolos propose jusqu’à trois boucles et te ramène à l’heure.</p>
+      </div>
+      <div>
+        <img src="choix.jpg" width="720" height="1290" alt="" loading="lazy">
+        <h3 data-t="guidage">Guidage</h3>
+        <p data-t="guidage_texte">Tu sais où aller. Compare la route rapide et la route plaisir, puis choisis.</p>
+      </div>
+      <div>
+        <img src="roadtrip.jpg" width="720" height="1290" alt="" loading="lazy">
+        <h3 data-t="roadtrip">Roadtrip</h3>
+        <p data-t="roadtrip_texte">Plusieurs jours, plusieurs étapes, les nuits comprises. Tu prépares seul ou à plusieurs.</p>
+      </div>
+    </div>
+  </section>
+  <section class="carte">
+    <img src="routes.jpg" width="720" height="830" alt="" loading="lazy">
+    <div>
+      <h2><span class="surligne" data-t="rose">Les belles routes au surligneur</span></h2>
+      <p data-t="rose_texte">Virages, relief, forêt, eau : les routes qui valent le détour sont en rose sur la carte. Les cols fermés l’hiver y sont signalés.</p>
+      <p class="credit">Cartes © OpenMapTiles © OpenStreetMap. Relief : Mapzen, Copernicus EU-DEM, SRTM.</p>
+    </div>
+  </section>
+  <section class="bloc duo">
+    <img src="guidage.jpg" width="840" height="1750" alt="" loading="lazy">
+    <div>
+      <h2 data-t="route">En roulant, tu regardes la route</h2>
+      <div class="liste">
+        <div><h3 data-t="voix">Tout à la voix</h3><p data-t="voix_texte">Virolos annonce les directions. Dis « Virolos », puis ta demande : essence, pause, signaler.</p></div>
+        <div><h3 data-t="reseau">Même sans réseau</h3><p data-t="reseau_texte">Télécharge tes cartes : le téléphone calcule la route tout seul.</p></div>
+        <div><h3 data-t="chute">Si ça tourne mal</h3><p data-t="chute_texte">Une chute détectée et pas de réponse de ta part ? Tes proches peuvent recevoir un SMS avec ta position.</p></div>
+      </div>
+    </div>
+  </section>
+  <section class="bloc" style="padding-top:0">
+      <h2 data-t="groupe">À plusieurs, personne ne se perd</h2>
+      <div class="liste trois">
+        <div><h3 data-t="ensemble">Le groupe sur la carte</h3><p data-t="ensemble_texte">Un code suffit pour rejoindre la sortie. Chacun voit où sont les autres et où se regrouper.</p></div>
+        <div><h3 data-t="depenses">Les comptes sont faits</h3><p data-t="depenses_texte">Pleins, hôtels, restos : Virolos dit qui doit combien à qui.</p></div>
+        <div><h3 data-t="journal">Le voyage se raconte</h3><p data-t="journal_texte">Chaque soir, envoie la carte du jour et tes photos à tes amis. Ton départ et ton arrivée restent cachés.</p></div>
+      </div>
+  </section>
+  <section class="bloc duo inverse" style="padding-top:0">
+    <img src="intercom.jpg" width="720" height="652" alt="" loading="lazy">
+    <div>
+      <h2 data-t="intercom">Un intercom pour tout le groupe</h2>
+      <div class="liste">
+        <div><h3 data-t="casque">Ton casque Bluetooth suffit</h3><p data-t="casque_texte">Pas besoin d’avoir tous la même marque : la voix passe par vos téléphones.</p></div>
+        <div><h3 data-t="distance">Près ou loin</h3><p data-t="distance_texte">Proches, vos téléphones se parlent directement, même sans réseau. Quand le groupe s’étire, la 4G prend le relais.</p></div>
+        <div><h3 data-t="antibruit">Moins de bruit, plus de voix</h3><p data-t="antibruit_texte">L’antibruit filtre ton micro. Envie de calme ? Coupe le groupe, et retrouve-le quand tu veux.</p></div>
+      </div>
+    </div>
+  </section>
+  <section class="fin">
+    <h2 data-t="fin">La prochaine balade commence ici</h2>
+    <a class="appel" data-appel href="mailto:contact@virolos.com?subject=Virolos" data-t="essayer">Demander à l’essayer</a>
+    <p class="note" data-note data-t="beta">Version d’essai sur Android, sur invitation.</p>
+  </section>
+</main>
+<footer>
+  <a href="mailto:contact@virolos.com">contact@virolos.com</a>
+  <a href="../confidentialite/" data-t="confidentialite">Confidentialité</a>
+  <a href="../cgu/" data-t="cgu">Conditions d’utilisation</a>
+</footer>
+<script>
+  // Page qui presente Virolos : tout ce qui sort de l'appli (messages, e-mails, pages de partage, PDF) y mene.
+  // A passer a true quand la fiche du Play Store est publique : le bouton installe alors l'appli.
+  var PUBLIEE = false;
+  var TEXTES = {
+    fr: { installer: 'Installer Virolos' },
+    en: { titre: 'Virolos: the road, for pleasure', promesse: 'The road, for pleasure', propos: 'The motorcycle and car navigation app that picks the bends, the passes and the forests.', essayer: 'Ask to try it', installer: 'Get Virolos', beta: 'Trial version on Android, by invitation.', modes: 'Got two hours, a destination or a whole week?', impro: 'Impro', impro_texte: 'Say how long you have. Virolos suggests up to three loops and brings you back on time.', guidage: 'Navigation', guidage_texte: 'You know where you’re going. Compare the fast road and the fun one, then choose.', roadtrip: 'Road trip', roadtrip_texte: 'Several days, several stages, nights included. Plan it alone or together.', rose: 'The best roads, highlighted', rose_texte: 'Bends, hills, forest, water: roads worth the detour are pink on the map. Passes closed in winter are marked too.', route: 'While you ride, you watch the road', voix: 'All by voice', voix_texte: 'Virolos calls out the directions. Say “Virolos”, then what you need: fuel, break, report.', reseau: 'Even without signal', reseau_texte: 'Download your maps: the phone works out the route by itself.', chute: 'If things go wrong', chute_texte: 'A crash detected and no answer from you? Your contacts can get a text message with your position.', groupe: 'In a group, nobody gets lost', ensemble: 'The group on the map', ensemble_texte: 'One code is enough to join the ride. Everyone sees where the others are and where to regroup.', depenses: 'The sums are done', depenses_texte: 'Fuel, hotels, meals: Virolos says who owes what to whom.', journal: 'The trip tells itself', journal_texte: 'Every evening, send the day’s map and your photos to friends. Where you started and finished stays hidden.', intercom: 'An intercom for the whole group', casque: 'Your Bluetooth headset is enough', casque_texte: 'No need for everyone to have the same brand: voices travel through your phones.', distance: 'Near or far', distance_texte: 'Close together, your phones talk directly, even without signal. When the group spreads out, 4G takes over.', antibruit: 'Less noise, more voice', antibruit_texte: 'The noise filter cleans up your microphone. Want some quiet? Mute the group, and bring it back whenever you like.', fin: 'The next ride starts here', confidentialite: 'Privacy', cgu: 'Terms of use' },
+    de: { titre: 'Virolos, Fahren aus Freude', promesse: 'Fahren aus Freude', propos: 'Die Navi-App für Motorrad und Auto, die Kurven, Pässe und Wälder aussucht.', essayer: 'Testzugang anfragen', installer: 'Virolos installieren', beta: 'Testversion für Android, auf Einladung.', modes: 'Zwei Stunden Zeit, ein Ziel oder eine ganze Woche?', impro: 'Impro', impro_texte: 'Sag, wie viel Zeit du hast. Virolos schlägt bis zu drei Rundtouren vor und bringt dich pünktlich zurück.', guidage: 'Navigation', guidage_texte: 'Du kennst dein Ziel. Vergleiche die schnelle und die schöne Strecke, dann wähle.', roadtrip: 'Roadtrip', roadtrip_texte: 'Mehrere Tage, mehrere Etappen, Übernachtungen inklusive. Plane allein oder gemeinsam.', rose: 'Schöne Straßen, markiert', rose_texte: 'Kurven, Berge, Wald, Wasser: Straßen, die den Umweg lohnen, sind auf der Karte rosa. Pässe mit Wintersperre sind markiert.', route: 'Beim Fahren schaust du auf die Straße', voix: 'Alles per Stimme', voix_texte: 'Virolos sagt die Richtungen an. Sag „Virolos“ und dann, was du brauchst: Tanken, Pause, Melden.', reseau: 'Auch ohne Netz', reseau_texte: 'Lade deine Karten herunter: Das Telefon berechnet die Strecke allein.', chute: 'Wenn etwas passiert', chute_texte: 'Sturz erkannt und keine Antwort von dir? Deine Vertrauenspersonen können eine SMS mit deiner Position bekommen.', groupe: 'In der Gruppe geht niemand verloren', ensemble: 'Die Gruppe auf der Karte', ensemble_texte: 'Ein Code genügt, um mitzufahren. Alle sehen, wo die anderen sind und wo ihr euch sammelt.', depenses: 'Die Abrechnung stimmt', depenses_texte: 'Tanken, Hotels, Essen: Virolos sagt, wer wem wie viel schuldet.', journal: 'Die Reise erzählt sich selbst', journal_texte: 'Schick deinen Freunden jeden Abend die Karte des Tages und deine Fotos. Start und Ziel bleiben verborgen.', intercom: 'Ein Intercom für die ganze Gruppe', casque: 'Dein Bluetooth-Headset genügt', casque_texte: 'Ihr braucht nicht alle dieselbe Marke: Die Stimmen laufen über eure Telefone.', distance: 'Nah oder fern', distance_texte: 'Nah beieinander sprechen eure Telefone direkt miteinander, auch ohne Netz. Zieht sich die Gruppe auseinander, übernimmt 4G.', antibruit: 'Weniger Lärm, mehr Stimme', antibruit_texte: 'Der Rauschfilter säubert dein Mikrofon. Lust auf Ruhe? Schalte die Gruppe stumm und hol sie zurück, wann du willst.', fin: 'Die nächste Tour beginnt hier', confidentialite: 'Datenschutz', cgu: 'Nutzungsbedingungen' },
+    it: { titre: 'Virolos, la strada per il piacere', promesse: 'La strada per il piacere', propos: 'L’app di navigazione per moto e auto che sceglie le curve, i passi e i boschi.', essayer: 'Chiedi di provarla', installer: 'Installa Virolos', beta: 'Versione di prova su Android, su invito.', modes: 'Hai due ore, una meta o una settimana?', impro: 'Impro', impro_texte: 'Di’ quanto tempo hai. Virolos propone fino a tre giri e ti riporta in orario.', guidage: 'Guida', guidage_texte: 'Sai dove andare. Confronta la strada veloce e quella piacevole, poi scegli.', roadtrip: 'Roadtrip', roadtrip_texte: 'Più giorni, più tappe, notti comprese. Lo prepari da solo o in compagnia.', rose: 'Le belle strade, evidenziate', rose_texte: 'Curve, rilievi, boschi, acqua: le strade che valgono la deviazione sono rosa sulla mappa. Sono segnalati anche i passi chiusi d’inverno.', route: 'Mentre guidi, guardi la strada', voix: 'Tutto a voce', voix_texte: 'Virolos annuncia le direzioni. Di’ «Virolos», poi quello che ti serve: benzina, pausa, segnala.', reseau: 'Anche senza rete', reseau_texte: 'Scarica le tue mappe: il telefono calcola la strada da solo.', chute: 'Se qualcosa va storto', chute_texte: 'Una caduta rilevata e nessuna risposta da te? I tuoi cari possono ricevere un SMS con la tua posizione.', groupe: 'In gruppo, nessuno si perde', ensemble: 'Il gruppo sulla mappa', ensemble_texte: 'Basta un codice per unirsi all’uscita. Ognuno vede dove sono gli altri e dove ritrovarsi.', depenses: 'I conti tornano', depenses_texte: 'Benzina, hotel, ristoranti: Virolos dice chi deve quanto a chi.', journal: 'Il viaggio si racconta', journal_texte: 'Ogni sera, manda agli amici la mappa del giorno e le tue foto. Partenza e arrivo restano nascosti.', intercom: 'Un interfono per tutto il gruppo', casque: 'Bastano i tuoi auricolari Bluetooth', casque_texte: 'Non serve avere tutti la stessa marca: la voce passa dai vostri telefoni.', distance: 'Vicini o lontani', distance_texte: 'Da vicino i telefoni si parlano direttamente, anche senza rete. Quando il gruppo si allunga, subentra il 4G.', antibruit: 'Meno rumore, più voce', antibruit_texte: 'L’antirumore filtra il tuo microfono. Voglia di calma? Silenzia il gruppo e riattivalo quando vuoi.', fin: 'Il prossimo giro comincia qui', confidentialite: 'Privacy', cgu: 'Condizioni d’uso' },
+    es: { titre: 'Virolos, la carretera por placer', promesse: 'La carretera por placer', propos: 'La app de navegación para moto y coche que elige las curvas, los puertos y los bosques.', essayer: 'Pedir probarla', installer: 'Instalar Virolos', beta: 'Versión de prueba en Android, con invitación.', modes: '¿Tienes dos horas, un destino o una semana?', impro: 'Impro', impro_texte: 'Di cuánto tiempo tienes. Virolos propone hasta tres vueltas y te trae de regreso a la hora.', guidage: 'Guiado', guidage_texte: 'Sabes adónde vas. Compara la ruta rápida y la divertida, y elige.', roadtrip: 'Roadtrip', roadtrip_texte: 'Varios días, varias etapas, noches incluidas. Lo preparas solo o en compañía.', rose: 'Las buenas carreteras, subrayadas', rose_texte: 'Curvas, relieve, bosque, agua: las carreteras que merecen el desvío están en rosa en el mapa. También se señalan los puertos cerrados en invierno.', route: 'Al conducir, miras la carretera', voix: 'Todo con la voz', voix_texte: 'Virolos anuncia las direcciones. Di «Virolos» y lo que necesitas: gasolina, pausa, avisar.', reseau: 'Incluso sin cobertura', reseau_texte: 'Descarga tus mapas: el teléfono calcula la ruta por sí solo.', chute: 'Si algo sale mal', chute_texte: '¿Una caída detectada y no respondes? Tus allegados pueden recibir un SMS con tu posición.', groupe: 'En grupo, nadie se pierde', ensemble: 'El grupo en el mapa', ensemble_texte: 'Basta un código para unirse a la salida. Cada uno ve dónde están los demás y dónde reagruparse.', depenses: 'Las cuentas, hechas', depenses_texte: 'Gasolina, hoteles, comidas: Virolos dice quién debe cuánto a quién.', journal: 'El viaje se cuenta', journal_texte: 'Cada noche, envía a tus amigos el mapa del día y tus fotos. La salida y la llegada quedan ocultas.', intercom: 'Un intercom para todo el grupo', casque: 'Basta con tu intercomunicador Bluetooth', casque_texte: 'No hace falta que todos tengáis la misma marca: la voz pasa por vuestros teléfonos.', distance: 'Cerca o lejos', distance_texte: 'De cerca, los teléfonos se hablan directamente, incluso sin cobertura. Cuando el grupo se estira, el 4G toma el relevo.', antibruit: 'Menos ruido, más voz', antibruit_texte: 'El antirruido filtra tu micrófono. ¿Quieres calma? Silencia al grupo y vuelve a oírlo cuando quieras.', fin: 'La próxima ruta empieza aquí', confidentialite: 'Privacidad', cgu: 'Condiciones de uso' }
+  };
+  var langue = (navigator.languages || [navigator.language || 'fr']).map(function (l) { return l.slice(0, 2).toLowerCase(); }).filter(function (l) { return TEXTES[l]; })[0] || 'en';
+  var T = TEXTES[langue];
+  document.documentElement.lang = langue;
+  if (T.titre) document.title = T.titre;
+  document.querySelectorAll('[data-t]').forEach(function (e) { if (T[e.dataset.t]) e.textContent = T[e.dataset.t]; });
+  if (PUBLIEE) {
+    document.querySelectorAll('[data-appel]').forEach(function (e) { e.href = '../telecharger/'; e.textContent = T.installer; });
+    document.querySelectorAll('[data-note]').forEach(function (e) { e.hidden = true; });
+  }
+</script>
+</body>
+</html>

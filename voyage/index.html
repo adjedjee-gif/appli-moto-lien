@@ -7,7 +7,12 @@
 <meta name="description" content="Les routes, les cols et les photos du voyage, jour après jour.">
 <meta property="og:title" content="Un voyage à suivre">
 <meta property="og:description" content="Les routes, les cols et les photos, jour après jour.">
+<meta property="og:type" content="website">
 <meta property="og:site_name" content="Virolos">
+<meta property="og:image" content="https://adjedjee-gif.github.io/appli-moto-lien/decouvrir/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
@@ -24,7 +29,7 @@
   a:focus-visible { outline: 3px solid var(--texte); outline-offset: 3px; }
   [hidden] { display: none !important; }
   header { display: flex; flex-direction: column; gap: 20px; padding: calc(20px + env(safe-area-inset-top)) 16px 32px; }
-  .marque { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 700; }
+  .marque { align-self: flex-start; color: inherit; text-decoration: none; display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 700; }
   .marque svg { border-radius: 7px; }
   h1 { font-size: 38px; line-height: 40px; font-weight: 700; overflow-wrap: anywhere; }
   #resume { font-size: 18px; margin-top: 6px; }
@@ -76,10 +81,10 @@
 </head>
 <body>
 <header>
-  <div class="marque">
+  <a class="marque" href="../decouvrir/">
     <svg aria-hidden="true" width="34" height="34" viewBox="0 0 200 200"><rect width="200" height="200" fill="#FFB000"/><path d="M44 46 C64 46 72 74 81 102 C89 128 92 154 100 154 C108 154 111 128 119 102 C128 74 136 46 156 46" fill="none" stroke="#111111" stroke-width="28" stroke-linecap="round"/><path d="M44 46 C64 46 72 74 81 102 C89 128 92 154 100 154 C108 154 111 128 119 102 C128 74 136 46 156 46" fill="none" stroke="#FFB000" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="9 9"/></svg>
     Virolos
-  </div>
+  </a>
   <div><h1 id="nom"></h1><p id="resume" aria-live="polite"></p></div>
   <p id="suite" hidden></p>
 </header>
@@ -88,7 +93,7 @@
 <footer>
   <strong id="envie"></strong>
   <span id="promesse"></span>
-  <a class="bouton" id="installer" href="../telecharger/"></a>
+  <a class="bouton" id="installer" href="../decouvrir/"></a>
 </footer>
 <script>
   // Page de voyage des amis, ouverte par son lien secret (#jeton) : un bloc par jour envoye, le plus recent
