@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ton avis sur Virolos</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Virolos">
+<meta property="og:title" content="Ton avis sur Virolos">
+<meta property="og:description" content="Douze questions pour les premiers à essayer l’appli.">
+<meta property="og:image" content="https://adjedjee-gif.github.io/appli-moto-lien/decouvrir/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="robots" content="noindex, nofollow">
+<!-- Le jeton du testeur est dans l'ancre (#) : jamais envoye a GitHub. -->
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#FFB000">
+<link rel="icon" href="../decouvrir/logo-v.png">
+<style>
+  /* Unbounded et Barlow : licence OFL. */
+  @font-face { font-family: Unbounded; font-weight: 700; font-display: swap; src: url(../decouvrir/unbounded-700.woff2) format('woff2'); }
+  @font-face { font-family: Barlow; font-weight: 500; font-display: swap; src: url(../voyage/barlow-500.woff2) format('woff2'); }
+  @font-face { font-family: Barlow; font-weight: 700; font-display: swap; src: url(../voyage/barlow-700.woff2) format('woff2'); }
+  :root { --ambre: #FFB000; --nuit: #111111; --fond: #FFFFFF; --texte: #111111; --discret: #4A5361; --bord: #8A919C; --surface: #F2F3F5; --rouge: #B3261E; --marge: max(20px, calc(50vw - 300px)); }
+  @media (prefers-color-scheme: dark) { :root { --fond: #0E0E0E; --texte: #F5F5F5; --discret: #B4BAC4; --bord: #6B7380; --surface: #1C1F24; --rouge: #FF8A80; } }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; font: 500 18px/1.45 Barlow, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--fond); color: var(--texte); -webkit-text-size-adjust: 100%; }
+  h1, h2, p { margin: 0; }
+  h1, h2 { font-family: Unbounded, Barlow, system-ui, sans-serif; font-weight: 700; letter-spacing: -.02em; line-height: 1.12; text-wrap: balance; }
+  h1 { font-size: clamp(32px, 8.5vw, 48px); }
+  h2 { font-size: 23px; }
+
+  .tete { position: relative; overflow: hidden; background: var(--ambre); color: var(--nuit); padding: calc(22px + env(safe-area-inset-top)) var(--marge) 30px; }
+  .marque { display: flex; align-items: center; gap: 10px; font: 700 18px Unbounded, Barlow, sans-serif; color: inherit; text-decoration: none; min-height: 48px; }
+  .marque svg { width: 34px; height: 34px; }
+  .tete h1 { margin: 26px 0 14px; }
+  .tete p { font-size: 19px; max-width: 29em; }
+
+  /* La route se remplit a mesure des reponses. */
+  .route { position: sticky; top: 0; z-index: 2; height: 14px; background: var(--surface); }
+  .route i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(90deg, var(--ambre) 0 14px, transparent 14px 26px) 0 50% / 100% 3px no-repeat #111111; transition: width .3s ease-out; }
+  @media (prefers-color-scheme: dark) { .route i { background-color: #4A4A4A; } }
+
+  form { padding: 0 var(--marge); }
+  section { padding: 40px 0 4px; }
+  fieldset { border: 0; margin: 26px 0 0; padding: 0; min-width: 0; }
+  legend, .libelle { display: block; padding: 0; font-size: 19px; font-weight: 700; line-height: 1.3; }
+  .choix { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; margin-top: 12px; }
+  .choix.puces { display: flex; flex-wrap: wrap; gap: 8px; }
+  .choix label { position: relative; display: flex; align-items: center; justify-content: center; min-height: 54px; padding: 6px; border: 2px solid var(--bord); border-radius: 12px; font-weight: 700; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .puces label { min-height: 48px; padding: 6px 16px; font-size: 17px; }
+  .choix input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .choix label:has(:checked) { background: var(--ambre); border-color: var(--ambre); color: var(--nuit); }
+  .choix label:has(:focus-visible) { outline: 3px solid var(--texte); outline-offset: 2px; }
+  .bornes { display: flex; justify-content: space-between; margin-top: 6px; font-size: 15px; color: var(--discret); }
+  .suite { margin-top: 14px; padding: 16px; border-radius: 14px; background: var(--surface); }
+  .suite .libelle { font-size: 17px; }
+  .suite .choix label { background: var(--fond); }
+  .suite .choix label:has(:checked) { background: var(--ambre); }
+  .suite .choix + .libelle, .suite p + .libelle { margin-top: 16px; }
+  .suite > p { margin-top: 12px; font-size: 16px; color: var(--discret); }
+  textarea { display: block; width: 100%; min-height: 96px; margin-top: 10px; padding: 12px; border: 2px solid var(--bord); border-radius: 12px; background: var(--fond); color: var(--texte); font: inherit; resize: vertical; field-sizing: content; }
+  textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid var(--texte); outline-offset: 2px; }
+
+  .fin { padding: 34px 0 calc(44px + env(safe-area-inset-bottom)); }
+  button { display: block; width: 100%; min-height: 60px; margin-top: 14px; padding: 12px 24px; border: 0; border-radius: 14px; background: var(--ambre); color: var(--nuit); font: 700 20px Barlow, system-ui, sans-serif; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: default; }
+  .petit { margin-top: 18px; font-size: 15px; color: var(--discret); }
+  .petit a { color: inherit; }
+  .erreur { margin-top: 12px; color: var(--rouge); font-weight: 700; }
+  .merci { padding: 48px var(--marge); }
+  .merci p { margin-top: 14px; font-size: 19px; }
+  .apercu { padding: 10px var(--marge); background: #111111; color: #FFFFFF; font-size: 15px; }
+  @media (prefers-reduced-motion: reduce) { .route i { transition: none; } }
+</style>
+</head>
+<body>
+<p class="apercu" id="apercu" hidden>Aperçu : rien n’est envoyé. Pour répondre, ouvre le lien reçu par e-mail.</p>
+<header class="tete">
+  <a class="marque" href="../decouvrir/"><svg viewBox="20 20 160 160" aria-hidden="true" fill="none" stroke-linecap="round"><path stroke="#111111" stroke-width="28" d="M44 46 C64 46 72 74 81 102 C89 128 92 154 100 154 C108 154 111 128 119 102 C128 74 136 46 156 46"/></svg>Virolos</a>
+  <h1 id="titre">Ton avis sur Virolos</h1>
+  <p id="intro">Tu fais partie des premiers à essayer l’appli. Dis-moi franchement ce qui va et ce qui coince : douze questions, presque toutes en un appui.</p>
+</header>
+<div class="route" id="route" role="progressbar" aria-label="Questions répondues" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0"><i></i></div>
+<form id="form" novalidate></form>
+<div class="merci" id="merci" tabindex="-1" hidden><h2 id="merciTitre">Merci !</h2><p id="merciTexte"></p></div>
+<noscript><p class="merci">Active JavaScript pour répondre, ou écris-moi à contact@virolos.com.</p></noscript>
+<script>
+  // Questionnaire des beta-testeurs, sans appli ni compte : une personne bloquee a l'installation peut repondre.
+  // Sans jeton dans l'adresse : apercu, rien n'est envoye.
+  var jeton = /^#[A-Za-z0-9_-]{22,64}$/.test(location.hash) ? location.hash.slice(1) : '';
+  var SERVEUR = jeton && 'https://dadzlzfvgpcraradqojh.supabase.co/functions/v1/questionnaire';
+
+  var OUI_NON = ['Oui', 'Non'];
+  // Les autorisations demandees au premier lancement par la version Google Play (sans SMS).
+  var LESQUELLES = { cle: 'lesquelles', texte: 'Quelle autorisation ?', plusieurs: ['Position', 'Notifications', 'Batterie', 'Micro', 'Je ne sais plus'], mot: 'Je vais regarder comment améliorer ça.' };
+  var PLAN = [
+    { titre: 'Que penses-tu de l’invitation reçue ?', questions: [
+      { cle: 'invitation_pro', texte: 'Fait-elle pro ?', note: ['Pas du tout', 'Tout à fait'] },
+      { cle: 'invitation_theme', texte: 'Est-elle dans le thème de l’application ?', note: ['Pas du tout', 'Tout à fait'] },
+      { cle: 'invitation_envie', texte: 'Donne-t-elle envie de télécharger ?', note: ['Pas du tout', 'Très envie'] },
+      { cle: 'invitation_ajout', texte: 'Est-ce que tu y ajouterais quelque chose ?', choix: OUI_NON, si: 'Oui', libre: 'Quoi donc ?' }
+    ] },
+    { titre: 'L’installation', questions: [
+      { cle: 'installation_lien', texte: 'Est-ce que le lien t’a amené sur le bouton de téléchargement ?', choix: OUI_NON, si: 'Non', libre: 'Qu’as-tu vu à la place ? (facultatif)' },
+      { cle: 'installation_ok', texte: 'Est-ce que l’installation s’est bien déroulée ?', choix: OUI_NON, si: 'Non', libre: 'Que s’est-il passé ? (facultatif)', mot: 'Si tu n’as pas pu aller plus loin, descends et envoie déjà tes réponses.' },
+      { cle: 'installation_retrouvee', texte: 'As-tu retrouvé facilement l’application sur ton téléphone ?', choix: OUI_NON }
+    ] },
+    { titre: 'Les autorisations', questions: [
+      { cle: 'autorisations_comprises', texte: 'À chaque demande d’autorisation, est-ce que tu as compris pourquoi tu devais la donner ?', choix: OUI_NON, si: 'Non', liste: LESQUELLES },
+      { cle: 'autorisations_bouton', texte: 'Est-ce que le bouton t’a amené au bon endroit pour autoriser ?', choix: OUI_NON, si: 'Non', liste: LESQUELLES }
+    ] },
+    { titre: 'La création du compte', questions: [
+      { cle: 'compte', texte: 'Comment s’est-elle passée ?', choix: ['Facile', 'Correcte', 'Compliquée'], si: 'Compliquée', libre: 'Qu’est-ce qui a coincé ? (facultatif)' },
+      { cle: 'impression', texte: 'Quelle première impression te donne l’application ?', note: ['Mauvaise', 'Excellente'] }
+    ] },
+    { titre: 'À toi', questions: [{ cle: 'questions', texte: 'As-tu des questions ?', libreSeul: true }] }
+  ];
+  var QUESTIONS = PLAN.reduce(function (t, s) { return t.concat(s.questions); }, []);
+
+  var $ = function (id) { return document.getElementById(id); };
+  function el(nom, attributs, enfants) {
+    var e = document.createElement(nom);
+    Object.keys(attributs || {}).forEach(function (k) { if (k === 'texte') e.textContent = attributs[k].replace(/ ([?:!])/g, '\u00a0$1'); else e.setAttribute(k, attributs[k]); });
+    (enfants || []).forEach(function (x) { if (x) e.appendChild(x); });
+    return e;
+  }
+  function boutons(nom, valeurs, type, classe) {
+    return el('div', { class: 'choix' + (classe || '') }, valeurs.map(function (v) {
+      return el('label', {}, [el('input', { type: type, name: nom, value: v }), el('span', { texte: v })]);
+    }));
+  }
+  function zone(nom, libelle) {
+    return [el('label', { class: 'libelle', for: nom, texte: libelle }), el('textarea', { id: nom, name: nom, maxlength: '1000', rows: '3' })];
+  }
+  function question(q) {
+    if (q.libreSeul) return el('fieldset', {}, zone(q.cle, q.texte));
+    var f = el('fieldset', {}, [el('legend', { texte: q.texte })]);
+    f.appendChild(boutons(q.cle, q.note ? ['1', '2', '3', '4', '5', '6'] : q.choix, 'radio'));
+    if (q.note) f.appendChild(el('div', { class: 'bornes' }, q.note.map(function (n) { return el('span', { texte: n }); })));
+    if (q.si) {
+      var s = el('div', { class: 'suite', 'data-si': q.cle, hidden: '' });
+      if (q.liste) {
+        var g = boutons(q.cle + '_' + q.liste.cle, q.liste.plusieurs, 'checkbox', ' puces');
+        g.setAttribute('role', 'group'); g.setAttribute('aria-label', q.liste.texte);
+        s.appendChild(el('span', { class: 'libelle', texte: q.liste.texte })); s.appendChild(g); s.appendChild(el('p', { texte: q.liste.mot }));
+      }
+      if (q.libre) zone(q.cle + '_detail', q.libre).forEach(function (x) { s.appendChild(x); });
+      if (q.mot) s.appendChild(el('p', { texte: q.mot }));
+      f.appendChild(s);
+    }
+    return f;
+  }
+
+  var form = $('form');
+  PLAN.forEach(function (s) { form.appendChild(el('section', {}, [el('h2', { texte: s.titre })].concat(s.questions.map(question)))); });
+  var reste = el('p', { id: 'reste', 'aria-live': 'polite' }), erreur = el('p', { class: 'erreur', role: 'alert', hidden: '' }), envoyer = el('button', { type: 'submit', texte: 'Envoyer mes réponses' });
+  form.appendChild(el('div', { class: 'fin' }, [reste, envoyer, erreur,
+    el('p', { class: 'petit', texte: 'Tes réponses arrivent à Jérôme avec ton prénom. Elles servent seulement à améliorer Virolos et sont supprimées au plus tard trois mois après la fin des essais. ' }, [el('a', { href: '../confidentialite/', texte: 'Confidentialité' })])]));
+
+  // Seules les suites visibles comptent : un « Non » corrige en « Oui » n'envoie pas son detail.
+  function lire() {
+    var d = new FormData(form), r = {};
+    QUESTIONS.forEach(function (q) {
+      var v = (d.get(q.cle) || '').trim();
+      if (!v) return;
+      r[q.cle] = q.note ? Number(v) : v;
+      if (q.si !== v) return;
+      var detail = (d.get(q.cle + '_detail') || '').trim(), liste = d.getAll(q.cle + '_lesquelles');
+      if (detail) r[q.cle + '_detail'] = detail;
+      if (liste.length) r[q.cle + '_lesquelles'] = liste;
+    });
+    return r;
+  }
+  var BROUILLON = 'virolos-questionnaire-1-' + jeton.slice(0, 8);
+  function garder(r) { try { localStorage.setItem(BROUILLON, JSON.stringify(r)); } catch (e) { /* navigation privee */ } }
+  function maj() {
+    var r = lire(), n = QUESTIONS.filter(function (q) { return q.cle in r; }).length, manque = QUESTIONS.filter(function (q) { return !q.libreSeul && !(q.cle in r); }).length;
+    document.querySelectorAll('[data-si]').forEach(function (s) {
+      var q = QUESTIONS.filter(function (x) { return x.cle === s.dataset.si; })[0];
+      s.hidden = r[q.cle] !== q.si;
+    });
+    $('route').firstElementChild.style.width = (100 * n / QUESTIONS.length) + '%';
+    $('route').setAttribute('aria-valuenow', n);
+    var texte = !manque ? 'Tout est rempli.' : manque === 1 ? 'Il reste une question sans réponse. Tu peux envoyer quand même.' : 'Il reste ' + manque + ' questions sans réponse. Tu peux envoyer quand même.';
+    if (reste.textContent !== texte) reste.textContent = texte;
+    return r;
+  }
+  form.addEventListener('input', function () { erreur.hidden = true; garder(maj()); });
+  function remettre(r) {
+    Object.keys(r).forEach(function (k) {
+      form.querySelectorAll('[name="' + k + '"]').forEach(function (c) {
+        if (c.tagName === 'TEXTAREA') c.value = r[k]; else c.checked = [].concat(r[k]).map(String).indexOf(c.value) >= 0;
+      });
+    });
+  }
+  try { remettre(JSON.parse(localStorage.getItem(BROUILLON)) || {}); } catch (e) { /* rien de garde */ }
+  maj();
+
+  function dire(texte) { erreur.textContent = texte; erreur.hidden = false; }
+  function remercier() {
+    try { localStorage.removeItem(BROUILLON); } catch (e) { /* navigation privee */ }
+    form.hidden = true; $('route').hidden = true; $('merci').hidden = false;
+    $('merciTexte').textContent = SERVEUR ? 'Tes réponses sont arrivées. Si tu as posé une question, je te réponds par e-mail. Bonne route !' : 'Ceci est un aperçu : rien n’a été envoyé. Pour répondre, ouvre le lien reçu par e-mail.';
+    scrollTo(0, 0); $('merci').focus();
+  }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var r = lire();
+    if (!Object.keys(r).length) return dire('Réponds à au moins une question avant d’envoyer.');
+    if (!SERVEUR) return remercier();
+    envoyer.disabled = true; envoyer.textContent = 'Envoi…';
+    fetch(SERVEUR, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jeton: jeton, reponses: r }) })
+      .then(function (rep) { if (!rep.ok) throw rep.status; remercier(); })
+      .catch(function (s) { dire(s === 404 ? 'Ce lien n’est plus valable. Écris-moi à contact@virolos.com.' : 'L’envoi n’a pas marché. Tes réponses sont gardées ici : vérifie ta connexion et réessaie.'); })
+      .then(function () { envoyer.disabled = false; envoyer.textContent = 'Envoyer mes réponses'; });
+  });
+  $('apercu').hidden = !!SERVEUR;
+</script>
+</body>
+</html>
